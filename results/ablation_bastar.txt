@@ -1,0 +1,11 @@
+BA*: choice of the backtracking point
+room16
+  euclidean (paper)      turns median=  2877.0 IQR=[2815,2894] length median= 17878.0 wilcoxon_p_vs_first=-
+  manhattan              turns median=  3008.0 IQR=[2801,3042] length median= 18073.5 wilcoxon_p_vs_first=0.0041
+  path (shortest over covered) turns median=  2550.0 IQR=[2528,2584] length median= 16348.0 wilcoxon_p_vs_first=0.0000
+  random                 turns median=  5563.0 IQR=[5248,5838] length median= 31618.5 wilcoxon_p_vs_first=0.0000
+maze8
+  euclidean (paper)      turns median=  1261.5 IQR=[1231,1268] length median=  9117.5 wilcoxon_p_vs_first=-
+  manhattan              turns median=  1216.5 IQR=[1193,1249] length median=  9008.0 wilcoxon_p_vs_first=0.0000
+  path (shortest over covered) turns median=  1205.0 IQR=[1186,1235] length median=  8692.5 wilcoxon_p_vs_first=0.0006
+  random                 turns median=  1737.0 IQR=[1684,1858] length median= 11743.5 wilcoxon_p_vs_first=0.0000

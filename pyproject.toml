@@ -1,7 +1,7 @@
 [project]
 name = "co5115-ccpp"
 version = "0.1.0"
-description = "CO5115 BTL chủ đề 6: Grid-based coverage path planning (STC, Wavefront, BA*)"
+description = "CO5115 assignment topic 6: grid-based coverage path planning (STC, Wavefront, BA*)"
 requires-python = ">=3.12"
 dependencies = ["numpy", "pandas", "scipy", "matplotlib"]
 
