@@ -48,3 +48,18 @@ def test_component_and_largest_component_split_regions():
     assert grid.component(free, (0, 0)) == {(0, 0), (0, 1), (1, 0), (1, 1)}
     assert grid.component(free, (0, 3)) == {(0, 3), (1, 3), (2, 3)}
     assert grid.largest_component(free) == {(0, 0), (0, 1), (1, 0), (1, 1)}
+
+
+def test_coarse_free_needs_all_four_cells_free():
+    free = _grid(['....', '..#.', '....', '....', '.##.'])
+    # The odd last row is dropped; the block with a wall is not free.
+    assert grid.coarse_free(free).tolist() == [[True, False], [True, True]]
+
+
+def test_stc_start_cells_come_from_largest_coarse_component():
+    free = _grid(['..#...', '..#...', '..#...', '..#...'])
+    coarse = grid.coarse_free(free)
+    assert coarse.tolist() == [[True, False, True], [True, False, True]]
+    starts = grid.stc_start_cells(free)
+    assert len(starts) == 8
+    assert set(starts) == {(r, c) for r in range(4) for c in (0, 1)}

@@ -93,3 +93,22 @@ def largest_component(free: np.ndarray) -> set[tuple[int, int]]:
         if len(cells) > len(best):
             best = cells
     return best
+
+
+def coarse_free(free: np.ndarray) -> np.ndarray:
+    """Returns the 2x2 coarse grid, free only if all four cells are free."""
+    height, width = free.shape[0] // 2, free.shape[1] // 2
+    blocks = free[: height * 2, : width * 2].reshape(height, 2, width, 2)
+    return blocks.all(axis=(1, 3))
+
+
+def stc_start_cells(free: np.ndarray) -> list[tuple[int, int]]:
+    """Returns the cells of the largest coarse component, at full resolution."""
+    coarse = coarse_free(free)
+    cells = largest_component(coarse)
+    starts = []
+    for i, j in cells:
+        for sub_row in (0, 1):
+            for sub_col in (0, 1):
+                starts.append((2 * i + sub_row, 2 * j + sub_col))
+    return starts
