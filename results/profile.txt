@@ -1,0 +1,28 @@
+maze8, factor 2, (128, 128), 5 starts, seed 0
+
+== stc: peak memory 6.44 MiB
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        5    0.054    0.011    0.065    0.013 /home/chien/learn/hcmut/co5115-ccpp/src/ccpp/stc.py:6(spanning_tree)
+    79040    0.050    0.000    0.093    0.000 /home/chien/learn/hcmut/co5115-ccpp/src/ccpp/stc.py:50(add)
+        5    0.047    0.009    0.140    0.028 /home/chien/learn/hcmut/co5115-ccpp/src/ccpp/stc.py:37(subcell_links)
+        5    0.030    0.006    0.242    0.048 /home/chien/learn/hcmut/co5115-ccpp/src/ccpp/stc.py:77(stc)
+   158080    0.027    0.000    0.027    0.000 {method 'setdefault' of 'dict' objects}
+   256875    0.023    0.000    0.023    0.000 {method 'append' of 'list' objects}
+
+== wavefront: peak memory 6.64 MiB
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+  1787924    0.585    0.000    0.585    0.000 /home/chien/learn/hcmut/co5115-ccpp/src/ccpp/grid.py:60(neighbors)
+      798    0.284    0.000    0.647    0.001 /home/chien/learn/hcmut/co5115-ccpp/src/ccpp/wavefront.py:21(path_to_nearest_unvisited)
+        5    0.183    0.037    1.292    0.258 /home/chien/learn/hcmut/co5115-ccpp/src/ccpp/wavefront.py:40(wavefront)
+        5    0.094    0.019    0.236    0.047 /home/chien/learn/hcmut/co5115-ccpp/src/ccpp/wavefront.py:8(distance_transform)
+   240077    0.045    0.000    0.045    0.000 /home/chien/learn/hcmut/co5115-ccpp/src/ccpp/wavefront.py:67(<genexpr>)
+    80397    0.033    0.000    0.078    0.000 {built-in method builtins.max}
+
+== bastar: peak memory 2.38 MiB
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+  3174822    1.169    0.000    1.169    0.000 /home/chien/learn/hcmut/co5115-ccpp/src/ccpp/bastar.py:118(uncovered)
+   399290    0.914    0.000    2.518    0.000 /home/chien/learn/hcmut/co5115-ccpp/src/ccpp/bastar.py:132(mu)
+  3017463    0.385    0.000    0.385    0.000 /home/chien/learn/hcmut/co5115-ccpp/src/ccpp/bastar.py:21(add)
+   730800    0.294    0.000    2.904    0.000 /home/chien/learn/hcmut/co5115-ccpp/src/ccpp/bastar.py:153(refresh)
+    83929    0.226    0.000    3.150    0.000 /home/chien/learn/hcmut/co5115-ccpp/src/ccpp/bastar.py:160(visit)
+   651668    0.130    0.000    0.361    0.000 /home/chien/learn/hcmut/co5115-ccpp/src/ccpp/bastar.py:128(blocked)
