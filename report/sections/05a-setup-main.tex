@@ -1,50 +1,27 @@
 % Owner: Chien
-\subsection{Thiết lập}
-Chúng tôi dùng sáu bản đồ MovingAI: \texttt{room8}, \texttt{room16}, \texttt{room32},
-\texttt{room64} (phòng) và \texttt{maze4}, \texttt{maze8} (mê cung). Mỗi bản đồ cắt cửa sổ
-$256\times256$ tại hàng và cột $128$ đến $383$, rồi hạ độ phân giải $\times2$ và $\times4$ (một
-ô thô trống nếu ít nhất một nửa khối trống). Với mỗi bản đồ và mỗi hệ số có $30$ ô xuất phát
-chọn ngẫu nhiên (seed $0$) trong thành phần liên thông lớn nhất của lưới thô $2\times2$, để STC
-chạy được; cả ba thuật toán dùng cùng các ô xuất phát, tổng cộng $6\times2\times3\times30=1080$
-lượt. Các đại lượng đo: coverage, độ dài (số bước), số lần quay (quay đầu $180^\circ$ tính một
-lần), overlap (số lần thăm lại chia số ô khác nhau, tính bằng \%) và runtime. Bảng báo cáo
-median; khoảng tứ phân vị nằm ở phụ lục. Cấu hình máy và phiên bản thư viện nằm trong
-\texttt{results/environment.txt}: Intel Core Ultra 5 135U (WSL2, 2 lõi logic, 4~GB RAM),
-Python 3.14.4, numpy 2.5.5, pandas 3.1, scipy 1.18.1. Các ablation chạy trên một cửa sổ
-\emph{khác}, góc trên trái ($128\times128$, hàng $0$ đến $127$), không trùng ô nào với cửa sổ
-báo cáo, để một lựa chọn thiết kế không bị đánh giá trên chính dữ liệu dùng để chọn nó.
+\subsection{Thiết lập thực nghiệm}\label{sec:setup}
+Bộ dữ liệu đánh giá gồm sáu bản đồ gốc cỡ $512\times512$ từ kho chuẩn MovingAI, chia thành hai lớp hình học khác nhau: bốn bản đồ dạng phòng có mật độ tường giảm dần (\texttt{room8}, \texttt{room16}, \texttt{room32}, \texttt{room64}) và hai bản đồ mê cung hành lang hẹp (\texttt{maze4}, \texttt{maze8}). Trên mỗi bản đồ, nhóm cắt một cửa sổ báo cáo $256\times256$ tại miền hàng và cột $[128, 383]$, sau đó hạ độ phân giải theo hai hệ số $\times2$ (lưới $128\times128$) và $\times4$ (lưới $64\times64$) bằng quy tắc bỏ phiếu đa số (một ô sau khi hạ độ phân giải được coi là trống khi ít nhất một nửa số ô con tương ứng trống).
 
-\subsection{Kết quả chính}
-Bảng~\ref{tab:main} cho kết quả ở độ phân giải $\times2$; bảng đầy đủ kèm khoảng tứ phân vị ở
-phụ lục.
+Với mỗi cấu hình (bản đồ và hệ số hạ độ phân giải), nhóm lấy mẫu ngẫu nhiên $30$ ô xuất phát cố định với seed $0$ thuộc thành phần liên thông lớn nhất của lưới thô $2\times2$ để bảo đảm STC luôn khả thi, rồi cho cả ba thuật toán chạy trên đúng tập ô xuất phát này. Tổng số lượt thực nghiệm chính là $6 \times 2 \times 3 \times 30 = 1080$ lượt ($360$ lượt mỗi thuật toán). Riêng với STC, điểm cuối lặp lại $s$ khi khép vòng được lược bỏ trước khi tính metric nhằm so sánh công bằng quỹ đạo phủ mở với Wavefront và BA* (tương ứng độ dài $4N_c - 1$ và trùng lặp $0{,}0\%$). Để tránh sai lệch đánh giá khi thực hiện nghiên cứu lược bỏ (Mục~\ref{sec:ablation}), các thí nghiệm ablation được chạy trên một cửa sổ tách biệt hoàn toàn ở góc trên trái ($128\times128$, miền $[0, 127]$, không hạ độ phân giải, seed $1$).
 
-\begin{table}[t]
+Toàn bộ thí nghiệm được thực hiện bằng Python~3.14.4 (numpy~2.5.5, pandas~3.1.2, scipy~1.18.1) trên bộ vi xử lý Intel Core Ultra 5 135U (WSL2, 2 lõi logic, 4~GB RAM; chi tiết lưu tại \texttt{results/environment.txt}). Báo cáo thống kê giá trị trung vị (median) kèm khoảng tứ phân vị $[Q_1; Q_3]$ cho số lần quay và sử dụng kiểm định phi tham số Wilcoxon ghép cặp hai phía trên cùng các ô xuất phát để đánh giá ý nghĩa thống kê.
+
+\subsection{Kết quả so sánh chính và kiểm định thống kê}\label{sec:main-results}
+Bảng~\ref{tab:main} trình bày kết quả trung vị đầy đủ (kèm $[Q_1; Q_3]$ của số lần quay) ở hệ số hạ độ phân giải $\times2$, đại diện cho các bản đồ còn giữ nguyên cấu trúc phòng và mê cung; bảng kết quả đầy đủ cho hệ số $\times4$ được đặt tại Phụ lục (Bảng~\ref{tab:full4}).
+
+\begin{table}[htbp]
 \centering\small
 \input{tables/main-table}
-\caption{Median của 30 lần chạy, hạ độ phân giải $\times2$.}
+\caption{Kết quả trung vị trên $30$ ô xuất phát tại hệ số hạ độ phân giải $\times2$ (lưới $128\times128$). Giá trị tốt nhất về số lần quay và thời gian chạy trên từng bản đồ được in đậm.}
 \label{tab:main}
 \end{table}
 
-\paragraph{Số lần quay.}
-BA* có số lần quay median nhỏ nhất ở cả 12 cấu hình (6 bản đồ $\times$ 2 độ phân giải). Ở
-$\times2$ BA* quay từ $377$ lần (\texttt{room64}) đến $3528$ lần (\texttt{room8}), trong khi
-STC quay từ $5073$ đến $8159$ lần và Wavefront từ $956$ đến $9427$ lần. Ở $\times4$ bản đồ
-gần như trống (bỏ phiếu đa số xóa các bức tường mỏng) nên BA* chỉ quay $130$ đến $145$ lần,
-Wavefront $180$ đến $272$ và STC $1882$ đến $2024$ lần. Lý do: BA* đi hết cả cột trước khi
-rẽ, còn STC bẻ góc ở gần mọi góc của ô thô $2\times2$.
-\todo{Phu: thêm một câu về kiểm định Wilcoxon theo cặp trên số lần quay, lấy từ
-\texttt{results/summary.txt} sau khi chạy \texttt{summarize.py}.}
+\paragraph{Số lần quay và kiểm định Wilcoxon.}
+BA* đạt số lần quay trung vị thấp nhất trên toàn bộ $12$ cấu hình ($6$ bản đồ $\times$ $2$ độ phân giải). Tại hệ số $\times2$, số lần quay của BA* chỉ dao động từ $377$ (\texttt{room64}) đến $3528$ (\texttt{room8}), thấp hơn STC từ $1{,}4$ đến $20{,}1$ lần (STC dao động $5073$--$8159$ lần) và thấp hơn Wavefront từ $2{,}5$ đến $5{,}1$ lần (Wavefront dao động $956$--$9427$ lần). Ở hệ số $\times4$, phép bỏ phiếu đa số làm biến mất hầu hết các vách mỏng nên bản đồ tiến gần miền trống hình chữ nhật; khi đó BA* chỉ cần $130$--$145$ lần quay, Wavefront cần $180$--$272$ lần, trong khi STC vẫn phải quay $1882$--$2024$ lần do cấu trúc đường vòng quanh cây khung buộc robot đổi hướng gần như tại mọi ô thô $2\times2$. Kiểm định Wilcoxon ghép cặp cho cả ba cặp thuật toán trên từng cấu hình (tổng cộng $36$ phép kiểm định) đều cho $p < 10^{-4}$, với giá trị lớn nhất là $p = 2{,}84 \times 10^{-5}$ (cặp STC--Wavefront trên \texttt{maze4} ở $\times2$). Do đó, ưu thế về số lần quay của BA* có ý nghĩa thống kê rất mạnh.
 
-\paragraph{Coverage và overlap.}
-BA* và Wavefront phủ $100\%$ ở mọi lượt. STC không đi lại ô nào (overlap $0\%$) nhưng bỏ sót ô:
-ở $\times2$ coverage median là $84{,}5\%$ (\texttt{room8}), $91{,}5\%$ (\texttt{maze4}),
-$95{,}9\%$ (\texttt{room16}), $97{,}3\%$ (\texttt{maze8}), $98{,}9\%$ (\texttt{room32}) và
-$99{,}8\%$ (\texttt{room64}); ở $\times4$ là $100\%$. Nguyên nhân là mọi ô thô $2\times2$ dính
-tường dù chỉ một ô con đều bị loại. Ở $\times2$ overlap của BA* từ $1{,}7\%$ đến $17{,}0\%$ và
-của Wavefront từ $1{,}4\%$ đến $15{,}0\%$; đây là các ô phải đi lại để quay lui hoặc để thoát
-khi bí.
+\paragraph{Độ phủ, độ dài và tỷ lệ trùng lặp.}
+BA* và Wavefront đạt độ phủ $100{,}0\%$ trên toàn bộ $360$ lượt chạy mỗi thuật toán, trong khi STC dù đạt trùng lặp $0{,}0\%$ nhưng bị suy giảm độ phủ tỷ lệ thuận với mật độ tường ở $\times2$: chỉ đạt $84{,}5\%$ trên \texttt{room8} và $91{,}5\%$ trên \texttt{maze4}, tăng dần lên $95{,}9\%$ (\texttt{room16}), $97{,}3\%$ (\texttt{maze8}), $98{,}9\%$ (\texttt{room32}) và $99{,}8\%$ (\texttt{room64}). Chỉ tới hệ số $\times4$, khi các bức tường gần như bị xóa sạch, STC mới đạt $100{,}0\%$. Ở chiều ngược lại, để đạt phủ hoàn toàn trên bản đồ nhiều ngóc ngách, BA* và Wavefront phải chấp nhận đi lại một phần quỹ đạo: tại $\times2$, tỷ lệ trùng lặp của BA* nằm trong khoảng $1{,}7\%$--$17{,}0\%$ và của Wavefront là $1{,}4\%$--$15{,}0\%$, tương ứng làm độ dài quỹ đạo của hai thuật toán này cao hơn nhau không quá $3\%$ trên từng bản đồ (độ dài STC ngắn hơn chủ yếu do bỏ sót diện tích biên).
 
-\paragraph{Runtime.}
-STC nhanh nhất ($0{,}018$ đến $0{,}027$~s ở $\times2$), Wavefront ở giữa ($0{,}10$ đến
-$0{,}17$~s) và BA* chậm nhất ($0{,}31$ đến $0{,}39$~s), chậm hơn STC khoảng một bậc độ lớn.
-Runtime phụ thuộc máy; thứ tự giữa các thuật toán thì ổn định.
+\paragraph{Thời gian tính toán và đối chiếu với các bài báo gốc.}
+Xét thời gian chạy ở $\times2$, STC nhanh nhất ($0{,}018$--$0{,}027$~s), Wavefront ở mức trung gian ($0{,}104$--$0{,}173$~s) và BA* chậm nhất ($0{,}312$--$0{,}393$~s, chậm hơn STC khoảng một bậc độ lớn). Thứ tự tốc độ này giữ nguyên trên mọi cấu hình và phản ánh đúng độ phức tạp cũng như chi phí duy trì cấu trúc dữ liệu ở Mục~\ref{sec:analysis-complexity}. Về mặt định tính, các kết quả này nhất quán với nhận định trong các công trình gốc: sự suy giảm độ phủ sát tường của STC khớp với Lemma~A.2 của Gabriely và Rimon~\cite{gabriely2001stc}, quỹ đạo nhiều lần rẽ của Wavefront phù hợp với phân tích của Zelinsky và cộng sự~\cite{zelinsky1993wavefront}, còn BA* thể hiện rõ lợi thế cắt giảm lần quay của chuyển động boustrophedon~\cite{viet2013bastar}. Điểm khác biệt đáng chú ý là BA* trong thực nghiệm này đạt độ phủ $100\%$ cao hơn mức $96{,}9\%$--$97{,}1\%$ của~\cite{viet2013bastar}, do bản đồ thực nghiệm là lưới rời rạc 4 hướng khớp hoàn toàn với bước đi robot thay vì môi trường liên tục có vật cản hình học phức tạp.
+\FloatBarrier

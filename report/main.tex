@@ -1,25 +1,44 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[10pt,a4paper]{article}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T5]{fontenc}
 \usepackage{lmodern}
 \usepackage[vietnamese]{babel}
-\usepackage[margin=2.5cm]{geometry}
-\usepackage{amsmath,amssymb}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
 \usepackage{graphicx}
-\usepackage{xcolor}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{placeins}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage[hidelinks]{hyperref}
 
 \graphicspath{{../results/}}
 
-% Phần chưa xong hiện màu đỏ trong PDF. Xóa hết \todo trước khi nộp.
-\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% Cấu hình môi trường định lý và mã giả tiếng Việt
+\newtheorem{proposition}{Mệnh đề}
+\floatname{algorithm}{Thuật toán}
+\algrenewcommand\algorithmicrequire{\textbf{Đầu vào:}}
+\algrenewcommand\algorithmicensure{\textbf{Đầu ra:}}
+\algrenewcommand\algorithmicwhile{\textbf{khi}}
+\algrenewcommand\algorithmicdo{\textbf{làm}}
+\algrenewcommand\algorithmicend{\textbf{kết thúc}}
+\algrenewcommand\algorithmicif{\textbf{nếu}}
+\algrenewcommand\algorithmicthen{\textbf{thì}}
+\algrenewcommand\algorithmicelse{\textbf{ngược lại}}
+\algrenewcommand\algorithmicfor{\textbf{với mọi}}
+\algrenewcommand\algorithmicreturn{\textbf{trả về}}
 
-\title{Lập đường phủ hoàn toàn trên lưới (Grid-based CCPP):\\
-STC, Wavefront và BA*}
+\setlength{\parskip}{2pt}
+\renewcommand{\arraystretch}{1.05}
+
+\title{Lập kế hoạch đường phủ hoàn toàn trên lưới (Grid-based CCPP):\\
+Phân tích và đánh giá thực nghiệm STC, Wavefront và BA*}
 \author{Ngô Phú Chiến (2670258) \and Bùi Võ Công Phu (2670351)}
 \date{CO5115 -- Giải thuật nâng cao}
 
@@ -27,50 +46,41 @@ STC, Wavefront và BA*}
 \maketitle
 
 \begin{abstract}
-\todo{Phu: 5--6 câu. Bài toán, ba thuật toán, benchmark (bản đồ room và maze), kết quả chính
-(BA* ít lần quay nhất; STC không đi lại ô nào nhưng bỏ sót ô; Wavefront phủ hết nhưng quay
-nhiều), và kết quả phần mở rộng nếu có.}
+Bài toán lập kế hoạch đường phủ hoàn toàn trên lưới (Grid-based Complete Coverage Path Planning -- CCPP) yêu cầu tìm quỹ đạo đi qua mọi ô trống trong vùng làm việc đồng thời giảm thiểu chi phí vận động, đặc biệt là số lần đổi hướng của robot. Báo cáo này phân tích lý thuyết và đánh giá thực nghiệm ba thuật toán đại diện cho ba cơ chế phủ khác nhau gồm Spanning Tree Coverage (STC), Wavefront và BA*. Cả ba phương pháp được cài đặt từ đầu bằng Python và khảo sát trên sáu bản đồ phòng và mê cung thuộc kho chuẩn MovingAI ở hai độ phân giải ($1080$ lượt chạy) theo năm đại lượng: độ phủ, độ dài, số lần quay, tỷ lệ trùng lặp và thời gian tính toán, kết hợp kiểm định Wilcoxon ghép cặp, phân tích độ phức tạp log-log, profiling, nghiên cứu lược bỏ và khoảng cách tới nghiệm tối ưu trên lưới nhỏ. Kết quả cho thấy ba thuật toán thể hiện ba sự đánh đổi rõ rệt: BA* đạt số lần quay thấp nhất trên cả $12$ cấu hình ($p < 10^{-4}$) và phủ $100\%$ nhưng chạy chậm nhất; STC nhanh hơn khoảng một bậc độ lớn và không phủ lặp ($0\%$) nhưng bỏ sót các ô thô $2\times2$ dính vật cản và quay nhiều; Wavefront bảo đảm phủ hoàn toàn song sinh quỹ đạo quanh co với số lần quay lớn hơn đáng kể so với BA*.
 \end{abstract}
 
-\section{Giới thiệu (Introduction)}
+\section{Giới thiệu}\label{sec:intro}
 \input{sections/01-introduction}
 
-\section{Định nghĩa bài toán và độ khó (Problem formulation and complexity)}
+\section{Phát biểu bài toán và độ phức tạp tính toán}\label{sec:problem}
 \input{sections/02-problem}
 
-\section{Thuật toán (Algorithms)}
-\subsection{Spanning Tree Coverage (STC)}
+\section{Các thuật toán phủ trên lưới}\label{sec:algos}
+\subsection{Spanning Tree Coverage (STC)}\label{sec:algo-stc}
 \input{sections/03a-stc}
-\subsection{Wavefront}
+\subsection{Wavefront}\label{sec:algo-wavefront}
 \input{sections/03b-wavefront}
-\subsection{BA*}
+\subsection{BA*}\label{sec:algo-bastar}
 \input{sections/03c-bastar}
 
-\section{Phân tích thuật toán (Algorithm analysis)}
-\subsection{STC}
-\input{sections/04a-stc}
-\subsection{Wavefront}
-\input{sections/04b-wavefront}
-\subsection{BA*}
-\input{sections/04c-bastar}
+\section{Phân tích lý thuyết thuật toán}\label{sec:analysis}
+\input{sections/04-analysis}
 
-\section{Thực nghiệm (Experiments)}
+\section{Thực nghiệm và thảo luận}\label{sec:experiments}
 \input{sections/05a-setup-main}
 \input{sections/05b-scaling-profiling}
-\input{sections/05c-ablation-bastar}
-\input{sections/05d-ablation-wavefront-gap}
+\input{sections/05c-ablation}
+\input{sections/05d-optimality-gap}
 
-\section{Mở rộng (Extensions)}
-\input{sections/06-extension}
-
-\section{Kết luận và hạn chế (Conclusion and limitations)}
-\input{sections/07-conclusion}
+\section{Kết luận và hạn chế}\label{sec:conclusion}
+\input{sections/06-conclusion}
 
 \bibliographystyle{plain}
 \bibliography{references}
 
+\FloatBarrier
 \appendix
-\section{Phụ lục}
-\input{sections/08-appendix}
+\section{Phụ lục}\label{sec:appendix}
+\input{sections/07-appendix}
 
 \end{document}

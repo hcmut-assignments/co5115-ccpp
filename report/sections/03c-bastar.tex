@@ -1,55 +1,36 @@
 % Owner: Chien
-BA* (Viet và cộng sự, 2013~\cite{viet2013bastar}) kết hợp chuyển động boustrophedon (đi
-zig-zag) với tìm đường A*. Robot quét từng vùng cho tới khi bị kẹt, rồi chọn một điểm quay lui,
-đi tới đó bằng A* và quét tiếp. Thuật toán dừng khi không còn điểm quay lui.
+Thuật toán BA* do Viet và cộng sự~\cite{viet2013bastar} đề xuất cho robot lau nhà hoạt động trực tuyến, kết hợp chuyển động quét song song kiểu boustrophedon với tìm kiếm đường ngắn nhất A* để chuyển vùng. Quá trình phủ lặp lại hai pha luân phiên: quét boustrophedon cho tới khi rơi vào điểm chết, sau đó chọn một điểm quay lui thích hợp, di chuyển tới đó bằng A* trên tập ô đã phủ và bắt đầu lượt quét mới.
 
-\paragraph{Chuyển động boustrophedon (Algorithm 3 của bài báo).}
-Một ô là \emph{bị chặn} nếu là tường, nằm ngoài lưới hoặc đã được đi qua; ngược lại là
-\emph{chưa phủ}. Ở mỗi bước robot thử lần lượt bốn hướng theo thứ tự ưu tiên
-Bắc, Nam, Đông, Tây và đi sang ô chưa phủ đầu tiên tìm được. Nếu cả bốn ô kề đều bị chặn thì
-robot đang ở \emph{điểm chết} (critical point). Thứ tự ưu tiên này làm robot đi hết một cột
-theo một chiều, sang cột bên cạnh rồi đi ngược lại.
+\paragraph{Chuyển động boustrophedon.}
+Một ô được định nghĩa là \emph{bị chặn} nếu là vật cản, nằm ngoài lưới hoặc đã thuộc tập ô đã phủ $V$; ngược lại gọi là ô \emph{chưa phủ}. Tại ô hiện tại $c$, robot kiểm tra bốn hướng lân cận theo thứ tự ưu tiên cố định Bắc, Nam, Đông, Tây (theo mô hình boustrophedon của~\cite{viet2013bastar}) và đi sang ô chưa phủ đầu tiên tìm được. Thứ tự ưu tiên này buộc robot đi dọc hết một cột rồi mới dịch sang cột kế tiếp và quét ngược chiều, tạo thành các đoạn thẳng dài và chỉ quay đầu ở hai biên cột. Khi cả bốn ô kề đều bị chặn, robot rơi vào \emph{điểm chết} (\emph{critical point}).
 
-\paragraph{Điểm quay lui (Eq.~6--8).}
-Gọi $s_1,\dots,s_8$ là tám ô quanh ô $s$ theo thứ tự Đông, Đông-Bắc, Bắc, Tây-Bắc, Tây,
-Tây-Nam, Nam, Đông-Nam. Đặt $b(s_i,s_j)=1$ nếu $s_i$ chưa phủ và $s_j$ bị chặn, ngược lại
-bằng $0$, và
-\[
-\mu(s)=b(s_1,s_8)+b(s_1,s_2)+b(s_5,s_6)+b(s_5,s_4)+b(s_7,s_6)+b(s_7,s_8).
-\]
-Một ô đã đi $s$ là \emph{điểm quay lui} nếu $\mu(s)\ge 1$. Điều kiện này chỉ giữ các ô nằm ở
-\emph{góc} của vùng chưa phủ, nhờ đó không chia vụn vùng còn lại và giảm số lần quét.
+\paragraph{Xác định và lựa chọn điểm quay lui.}
+Ký hiệu tám ô lân cận xung quanh một ô đã phủ $s \in V$ theo thứ tự ngược chiều kim đồng hồ từ hướng Đông là $s_1, s_2, \dots, s_8$ (Đông, Đông-Bắc, Bắc, Tây-Bắc, Tây, Tây-Nam, Nam, Đông-Nam). Định nghĩa hàm chỉ thị $b(s_i, s_j) = 1$ nếu $s_i$ chưa phủ và $s_j$ bị chặn (ngược lại bằng $0$), và hàm đếm góc biên:
+\begin{equation}\label{eq:bastar-mu}
+  \mu(s) = b(s_1, s_8) + b(s_1, s_2) + b(s_5, s_6) + b(s_5, s_4) + b(s_7, s_6) + b(s_7, s_8).
+\end{equation}
+Ô $s \in V$ được đưa vào danh sách điểm quay lui $L$ nếu $\mu(s) \ge 1$. Điều kiện~\eqref{eq:bastar-mu} chỉ giữ lại các ô nằm tại góc tiếp giáp vùng chưa phủ, tránh việc khởi phát lượt quét mới giữa cạnh trống gây chia cắt vùng còn lại thành nhiều mảnh vụn. Tại điểm chết $c$, nếu $L \neq \emptyset$, thuật toán chọn điểm quay lui gần nhất theo chuẩn Euclid $g = \arg\min_{s \in L} \|s - c\|_2$, sau đó tìm đường từ $c$ đến $g$ bằng A* chỉ trên các ô thuộc $V$ với chi phí bước đơn vị và hàm heuristic Euclid chấp nhận được (\emph{admissible}) (Thuật toán~\ref{alg:bastar}).
 
-\paragraph{Chọn điểm và đi tới đó (Eq.~9).}
-Từ điểm chết $c$, điểm quay lui được chọn là điểm gần nhất theo khoảng cách Euclid
-$g=\arg\min_{s\in L}\lVert s-c\rVert_2$ ($L$ là danh sách điểm quay lui). Robot đi từ $c$ tới
-$g$ bằng A* chỉ trên các ô đã đi (nên luôn có đường), với chi phí mỗi bước bằng $1$ và
-heuristic là khoảng cách đường thẳng, vốn chấp nhận được. Tới $g$ robot quét tiếp theo thứ tự
-ưu tiên ở trên.
-
-\begin{algorithm}[t]
-\caption{BA* (theo Viet và cộng sự, 2013)}
+\begin{algorithm}[htbp]
+\caption{BA* trên lưới ô vuông~\cite{viet2013bastar}}\label{alg:bastar}
 \begin{algorithmic}[1]
-\State $V \gets \{s_0\}$; $L \gets$ các điểm quay lui của $V$; $c \gets s_0$
-\While{true}
-  \While{tồn tại hướng trong (Bắc, Nam, Đông, Tây) dẫn tới ô chưa phủ}
-    \State đi theo hướng đầu tiên như vậy sang ô $s$; $V \gets V \cup \{s\}$; $c \gets s$
-    \State cập nhật $L$ cho $s$ và tám ô quanh $s$
+\Require Lưới nhị phân $F$, ô xuất phát $s_0$
+\Ensure Quỹ đạo phủ $P$
+\State $V \gets \{s_0\}$; $P \gets [s_0]$; $c \gets s_0$; khởi tạo $L \gets \{s \in V : \mu(s) \ge 1\}$
+\While{\textbf{đúng}}
+  \While{tồn tại hướng $d \in (\text{Bắc, Nam, Đông, Tây})$ sao cho $c + d$ chưa phủ}
+    \State $c \gets c + d$; $V \gets V \cup \{c\}$; nối $c$ vào $P$
+    \State Cập nhật $L$ cho $c$ và tối đa tám ô lân cận trong $V$ theo~\eqref{eq:bastar-mu}
   \EndWhile
   \If{$L = \emptyset$}
-    \State \Return đường đi
+    \State \Return $P$
   \EndIf
-  \State $g \gets \arg\min_{s \in L} \lVert s - c \rVert_2$
-  \State đi từ $c$ tới $g$ bằng A* trên các ô thuộc $V$; $c \gets g$
+  \State $g \gets \arg\min_{s \in L} \|s - c\|_2$ \Comment{phá hòa theo thứ tự từ điển $(r, c)$}
+  \State Tìm đường ngắn nhất $Q$ từ $c$ tới $g$ trên đồ thị cảm sinh bởi $V$ bằng A*
+  \State Di chuyển theo $Q$, nối $Q$ vào $P$ và đặt $c \gets g$
 \EndWhile
 \end{algorithmic}
 \end{algorithm}
 
-\paragraph{Khác với bài báo.}
-(1) Bài báo làm trơn đường quay lui thành các đoạn thẳng liên tục (thuật toán A*SPT). Chúng
-tôi không cài bước này vì mọi đại lượng đo (độ dài, số lần quay) được tính trên lưới, nên dùng
-đường A* theo ô như Fig.~5(a) của bài báo. (2) Bài báo lập danh sách điểm quay lui tại điểm
-chết; chúng tôi cập nhật danh sách ngay khi một ô được thăm, chỉ tính lại chín ô quanh nó.
-Vì $\mu(s)$ chỉ phụ thuộc tám ô lân cận nên danh sách tại điểm chết hoàn toàn giống nhau.
-(3) Bài báo không nêu cách chọn khi hai điểm quay lui cách đều; chúng tôi lấy ô có
-(hàng, cột) nhỏ nhất.
+\paragraph{Điều chỉnh so với bài báo gốc.}
+Cài đặt bám sát BA* trong~\cite{viet2013bastar} với ba điều chỉnh kỹ thuật: (i) không áp dụng bước làm trơn đoạn thẳng liên tục A*SPT vì toàn bộ đại lượng đánh giá được tính trực tiếp trên lưới 4 hướng; (ii) cập nhật gia tăng danh sách $L$ trên lân cận $3\times3$ ngay khi thăm mỗi ô mới thay vì quét lại toàn bộ $V$ tại điểm chết -- do $\mu(s)$ chỉ phụ thuộc tám ô kề, tập $L$ thu được tại mọi điểm chết trùng khớp hoàn toàn với định nghĩa gốc; và (iii) phá hòa khoảng cách bằng thứ tự từ điển $(r,c)$ để bảo đảm tính tất định.

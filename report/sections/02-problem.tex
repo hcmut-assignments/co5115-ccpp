@@ -1,11 +1,30 @@
 % Owner: Phu
+\subsection{Định nghĩa hình thức và các đại lượng đánh giá}\label{sec:formulation}
+Môi trường làm việc được biểu diễn bởi một lưới nhị phân $F \in \{0,1\}^{H \times W}$, trong đó $F(r,c)=1$ ứng với ô trống và $F(r,c)=0$ ứng với vật cản. Tập các ô trống tạo thành đồ thị lưới vô hướng $G = (V_{\mathrm{free}}, E)$ với liên kết 4 hướng: hai ô $u, v \in V_{\mathrm{free}}$ kề nhau khi và chỉ khi $\|u - v\|_1 = 1$. Cho trước ô xuất phát $s \in V_{\mathrm{free}}$, ký hiệu $C(s) \subseteq V_{\mathrm{free}}$ là thành phần liên thông của $G$ chứa $s$, với kích thước $N = |C(s)|$.
 
-\todo{Phu. Định nghĩa hình thức: input (lưới nhị phân, ô xuất phát), output (dãy ô), ràng buộc
-(chỉ đi sang ô trống kề cạnh), mục tiêu (năm đại lượng: coverage, độ dài, số lần quay, overlap,
-runtime; số lần quay là đại lượng cần giảm). Định nghĩa bốn đại lượng của đường đi đúng như
-trong README. Độ khó: Arkin, Fekete và Mitchell (Theorem 1: lawn mowing NP-khó với cutter vuông căn
-trục, quy dẫn từ chu trình Hamilton trong grid graph; Corollary 1 và 2). Nói rõ phát biểu rời rạc của
-nhóm suy ra từ chứng minh Theorem 1 và là lập luận của nhóm: tồn tại đường phủ độ dài $N$ khi và chỉ
-khi grid graph có chu trình Hamilton. Nêu các kết quả xấp xỉ (3+eps cho lawn mowing, 2,5 cho
-milling, 11/5 cho milling đa giác trực giao đơn). Hệ quả: cả ba thuật toán là heuristic, không
-bảo đảm tối ưu.}
+Một \emph{quỹ đạo phủ hợp lệ} xuất phát từ $s$ là dãy hữu hạn các ô $P = (p_0, p_1, \dots, p_L)$ thỏa mãn $p_0 = s$, $p_t \in C(s)$ và $\|p_{t+1} - p_t\|_1 = 1$ với mọi $0 \le t < L$. Quỹ đạo $P$ được gọi là \emph{phủ hoàn toàn} nếu tập ô đã thăm $U(P) = \{p_0, p_1, \dots, p_L\}$ thỏa mãn $U(P) = C(s)$. Để phân biệt với lưới mịn, trong phân tích STC nhóm ký hiệu riêng $N_c \le N/4$ là số ô thô $2\times2$ hoàn toàn trống thuộc thành phần liên thông chứa ô thô của $s$.
+
+Chất lượng của một quỹ đạo $P$ được đánh giá trên năm đại lượng chuẩn:
+\begin{itemize}
+  \item \textbf{Độ phủ (Coverage, \%):} tỷ lệ phần trăm ô đích đã được thăm, $\mathrm{Cov}(P) = 100 \cdot |U(P) \cap C(s)| / N$.
+  \item \textbf{Độ dài (Length):} tổng số bước di chuyển, $\mathrm{Len}(P) = L$.
+  \item \textbf{Số lần quay (Turns):} số lần vector hướng di chuyển $h_t = p_{t+1} - p_t$ thay đổi giữa hai bước liên tiếp,
+  \[
+    \mathrm{Turns}(P) = \sum_{t=0}^{L-2} \mathbb{I}(h_{t+1} \neq h_t),
+  \]
+  trong đó cả rẽ vuông góc $90^\circ$ và quay đầu $180^\circ$ đều được tính một lần. Đây là đại lượng mục tiêu thực tế cần tối thiểu hóa.
+  \item \textbf{Tỷ lệ trùng lặp (Overlap, \%):} tỷ lệ số bước thăm lại trên số ô phân biệt đã thăm, $\mathrm{Ovl}(P) = 100 \cdot (L + 1 - |U(P)|) / |U(P)|$.
+  \item \textbf{Thời gian tính toán (Runtime, s):} thời gian CPU để lập kế hoạch toàn bộ quỹ đạo $P$.
+\end{itemize}
+
+\subsection{Độ phức tạp tính toán của bài toán}\label{sec:hardness}
+Ở phiên bản liên tục, Arkin, Fekete và Mitchell~\cite{arkin2000lawn} đã chứng minh bài toán cắt cỏ (\emph{lawn mowing}) là NP-khó ngay cả khi vùng làm việc là đa giác đơn và công cụ cắt là hình vuông đặt song song với các trục tọa độ (Theorem~1 và Corollary~1), thông qua phép quy dẫn từ bài toán tìm chu trình Hamilton trên đồ thị lưới (\emph{grid graph}). Từ cấu trúc quy dẫn này, tính khó của phiên bản phủ kín trên lưới rời rạc được phát biểu như sau.
+
+\begin{proposition}[Tính NP-khó của đường phủ kín ngắn nhất trên lưới]\label{prop:nphard}
+Bài toán tìm quỹ đạo phủ kín $P = (p_0, \dots, p_L)$ ngắn nhất trên đồ thị lưới $C(s)$ với $p_0 = p_L = s$ là NP-khó.
+\end{proposition}
+\begin{proof}[Phác thảo chứng minh]
+Mọi quỹ đạo phủ kín đi qua tất cả $N = |C(s)|$ ô trống và trở về $s$ đều phải có ít nhất $N$ bước, tức $L \ge N$. Đẳng thức $L = N$ xảy ra khi và chỉ khi mọi ô khác $s$ được thăm đúng một lần, nghĩa là đồ thị lưới cảm sinh trên $C(s)$ tồn tại một chu trình Hamilton. Do bài toán quyết định sự tồn tại chu trình Hamilton trên đồ thị lưới tổng quát là NP-đầy đủ~\cite{arkin2000lawn}, bài toán tối ưu độ dài quỹ đạo phủ kín trên lưới là NP-khó.
+\end{proof}
+
+Mặc dù Arkin và cộng sự~\cite{arkin2000lawn} đã xây dựng các thuật toán xấp xỉ hằng số cho miền liên tục (hệ số $3+\varepsilon$ cho \emph{lawn mowing} và $2{,}5$ cho \emph{milling}), các thuật toán đó không trực tiếp tối ưu số lần quay trên lưới rời rạc. Do đó, các phương pháp phổ biến trong thực tế như STC, Wavefront và BA* đều mang bản chất heuristic, không bảo đảm tối ưu toàn cục về độ dài hay số lần quay, khiến việc đối chiếu thực nghiệm trên các lớp bản đồ đa dạng trở nên cần thiết.

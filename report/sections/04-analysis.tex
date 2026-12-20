@@ -1,0 +1,47 @@
+% Owner: Phu & Chien
+\subsection{Tính đúng và loại đảm bảo phủ}\label{sec:analysis-correctness}
+Ba thuật toán cung cấp những mức đảm bảo hoàn toàn khác nhau về điều kiện dừng, tính đầy đủ (\emph{completeness}) và tính tối ưu.
+
+\paragraph{STC.}
+Gabriely và Rimon~\cite{gabriely2001stc} chứng minh hai bất biến hình học then chốt của quỹ đạo $\Gamma$ sinh từ cây khung $T$ gồm $N_c$ ô thô $2\times2$. Thứ nhất, khi mở rộng các cạnh cây thành dải có độ dày nhỏ hơn nửa cạnh ô thô, $\Gamma$ là một đường cong kín đơn nên không bao giờ tự cắt, suy ra mỗi ô con được thăm tối đa một lần (không phủ lặp, Lemma~3.1). Thứ hai, mọi ô con thuộc $N_c$ ô thô đều tiếp xúc với biên cây khung tại một đỉnh lá hoặc dọc một cạnh, do đó $\Gamma$ đi qua toàn bộ $4N_c$ ô con thuộc thành phần liên thông của lưới thô (Lemma~3.3). Hệ quả là $\Gamma$ luôn dừng với đúng $4N_c$ ô con và độ dài khép vòng $4N_c$ bước (Theorem~2; $4N_c - 1$ bước nếu không tính bước quay lại $s$). Tính chất này được kiểm chứng tự động bằng unit test trong mã nguồn. Tuy vậy, tính đầy đủ của STC chỉ đúng trên lưới thô: bất kỳ ô thô nào chứa ít nhất một ô vật cản đều bị loại bỏ, khiến các ô trống nằm sát biên vật cản không bao giờ được thăm (Lemma~A.2 của~\cite{gabriely2001stc}). Hơn nữa, vì quỹ đạo phải bẻ góc quanh hầu hết các góc của ô thô $2\times2$, hình dạng cây khung $T$ chi phối trực tiếp số lần quay, và DFS tùy ý không bảo đảm tối ưu đại lượng này.
+
+\paragraph{Wavefront.}
+Với biến thể bổ sung bước thoát ngõ cụt bằng BFS (Thuật toán~\ref{alg:wavefront}), bất biến vòng lặp là tập ô đã thăm $V$ luôn là tập con liên thông của $C(s)$ và số ô chưa thăm $|C(s) \setminus V|$ giảm nghiêm ngặt sau mỗi lần lặp. Thật vậy, khi còn láng giềng chưa thăm, robot bước trực tiếp sang một ô mới; khi rơi vào ngõ cụt mà $|V| < |C(s)|$, tính liên thông của $C(s)$ bảo đảm BFS luôn tìm thấy đường đi tới một ô chưa thăm $v \in C(s) \setminus V$, làm $|V|$ tăng thêm ít nhất $1$. Do $N = |C(s)|$ hữu hạn, thuật toán luôn dừng sau hữu hạn bước và bảo đảm \emph{phủ hoàn toàn} ($U(P) = C(s)$). Tuy nhiên, Wavefront là heuristic tham lam cục bộ nên không có đảm bảo tối ưu về độ dài hay số lần quay; Zelinsky và cộng sự~\cite{zelinsky1993wavefront} cũng chỉ ra rằng việc quét theo các vòng đồng mức dễ tạo quỹ đạo quanh co trong môi trường có nhiều vách ngăn.
+
+\paragraph{BA*.}
+Thuật toán~\ref{alg:bastar} luôn dừng sau hữu hạn bước. Thật vậy, mọi điểm quay lui $s \in L$ thỏa $\mu(s) \ge 1$ theo~\eqref{eq:bastar-mu}, nghĩa là ít nhất một ô kề hướng Đông, Tây hoặc Nam của $s$ còn chưa phủ. Đồng thời, tập $V$ luôn liên thông nên A* trên đồ thị cảm sinh bởi $V$ luôn tìm được đường đi tới $g \in L$. Ngay sau khi tới $g$, bước boustrophedon đầu tiên chắc chắn đi vào ít nhất một ô mới, làm $|V|$ tăng tối thiểu $1$; vì $N$ hữu hạn, số pha quét không vượt quá $N$. Tuy nhiên, điều kiện dừng $L = \emptyset$ không kéo theo đảm bảo lý thuyết về phủ hoàn toàn: về nguyên tắc vẫn có thể tồn tại vùng chưa phủ mà không ô biên nào trong $V$ thỏa $\mu \ge 1$. Bài báo gốc~\cite{viet2013bastar} cũng không đưa ra chứng minh tính đầy đủ và ghi nhận độ phủ mô phỏng đạt $96{,}9\%$--$97{,}1\%$. Dù thực nghiệm của nhóm đạt $100\%$ trên toàn bộ $360$ lượt chạy, kết quả này chỉ mang tính thực nghiệm. Tương tự hai thuật toán còn lại, BA* không bảo đảm tối ưu toàn cục về độ dài hay số lần quay.
+
+\subsection{Độ phức tạp thời gian, bộ nhớ và cấu trúc dữ liệu}\label{sec:analysis-complexity}
+Ký hiệu $N = |C(s)|$ là số ô trống trên lưới mịn, $N_c \le N/4$ là số ô thô của STC và $k$ là số lần rơi vào ngõ cụt (Wavefront) hoặc điểm chết (BA*).
+
+\paragraph{STC.}
+Phép lọc lưới thô duyệt lưới một lượt trong $O(HW)$. Trên thành phần liên thông gồm $N_c$ ô thô, DFS dùng ngăn xếp và tập băm (\texttt{set}) thăm mỗi ô thô và mỗi cạnh đúng một lần trong $O(N_c)$. Việc xây dựng bảng băm liên kết giữa các ô con (\texttt{dict}) tốn $O(1)$ cho mỗi ô thô và bước lần theo chu trình $\Gamma$ đi qua đúng $4N_c$ ô con. Do đó, sau bước khởi tạo lưới thô, độ phức tạp thời gian và bộ nhớ của STC đều là $O(N_c) \subseteq O(N)$.
+
+\paragraph{Wavefront.}
+Lượt BFS khởi tạo trường khoảng cách $d(\cdot)$ dùng hàng đợi hai đầu (\texttt{deque}) và bảng băm tốn thời gian $O(N)$. Giai đoạn đi theo dốc lớn nhất thực hiện tổng cộng tối đa $N$ bước chọn láng giềng với chi phí $O(1)$ mỗi bước. Tại mỗi trong $k$ lần rơi vào ngõ cụt, một lượt BFS cục bộ trên $C(s)$ có chi phí tệ nhất $O(N)$, dẫn tới tổng độ phức tạp thời gian $O(N + kN) = O(N^2)$ trong trường hợp xấu nhất (vì $k < N$). Tuy nhiên, trên thực tế các ô chưa thăm thường nằm gần ngõ cụt nên hầu hết lượt BFS dừng sớm. Bộ nhớ lưu trường khoảng cách, tập $V$ và hàng đợi BFS là $O(N)$.
+
+\paragraph{BA*.}
+Gọi $M \le N$ là số ô đã thăm. Mỗi bước quét boustrophedon tốn $O(1)$, và nhờ cơ chế cập nhật gia tăng danh sách $L$ (tập băm) chỉ xét lại tối đa $9$ ô trong lân cận $3\times3$ (mỗi ô kiểm tra $6$ cặp điều kiện), tổng chi phí pha quét và duy trì $L$ là $O(N)$. Tại mỗi trong $k$ điểm chết, thuật toán duyệt $L$ để tìm điểm gần nhất trong $O(|L|) \le O(N)$ rồi chạy một lượt A* trên đồ thị cảm sinh bởi $V$ (bậc tối đa $4$, tức $|E_V| = O(M)$) bằng đống nhị phân (\texttt{heapq}) với chi phí $O(M \log M)$. Vì $k \le N$, cận trường hợp xấu nhất là $O(N^2 \log N)$. Trên bản đồ thực tế, chuyển động boustrophedon tạo ít điểm chết ($k \ll N$, chỉ vài trăm điểm trên lưới $128\times128$), khiến thời gian thực tế tiến gần tuyến tính. Bộ nhớ để lưu $V$, $L$ và các cấu trúc A* là $O(N)$.
+
+\subsection{Tổng hợp so sánh lý thuyết}\label{sec:analysis-summary}
+Bảng~\ref{tab:theory} tổng hợp các đặc tính lý thuyết và cấu trúc dữ liệu cốt lõi của ba thuật toán. Có thể thấy ba phương pháp đại diện cho ba cực đối lập: STC vượt trội về tốc độ $O(N)$ và triệt tiêu hoàn toàn trùng lặp nhưng đánh đổi bằng việc bỏ sót ô biên; Wavefront chắc chắn phủ đủ $C(s)$ với cài đặt đơn giản nhưng thiếu cơ chế giữ hướng dài; còn BA* chịu cận tệ nhất cao hơn do tìm kiếm A* song đổi lại cấu trúc quét song song tự nhiên hạn chế mạnh số lần đổi hướng.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+Tiêu chí & STC~\cite{gabriely2001stc} & Wavefront~\cite{zelinsky1993wavefront} & BA*~\cite{viet2013bastar} \\
+\midrule
+Cơ chế cốt lõi & Cây khung DFS trên lưới thô $2\times2$, đi vòng quanh cây & Trường khoảng cách BFS, leo dốc tham lam + BFS thoát kẹt & Quét boustrophedon (Bắc--Nam--Đông--Tây) + quay lui A* \\
+Đảm bảo phủ & Đầy đủ trên $4N_c$ ô thô trống; \emph{bỏ sót} ô sát vật cản & \emph{Phủ hoàn toàn} $C(s)$ (có chứng minh) & Luôn dừng; không có chứng minh phủ hoàn toàn lý thuyết \\
+Trùng lặp & $0\%$ (chu trình đơn) & $>0\%$ (khi thoát ngõ cụt) & $>0\%$ (khi quay lui A*) \\
+Tính tối ưu & Không đảm bảo & Không đảm bảo & Không đảm bảo \\
+Thời gian (tệ nhất) & $O(N_c) \subseteq O(N)$ & $O(N + kN) \subseteq O(N^2)$ & $O(N + kN\log N) \subseteq O(N^2 \log N)$ \\
+Bộ nhớ & $O(N)$ & $O(N)$ & $O(N)$ \\
+Cấu trúc dữ liệu & Ngăn xếp DFS, bảng băm liên kết ô con & Hàng đợi \texttt{deque}, bảng băm khoảng cách & Tập băm $V, L$, đống nhị phân \texttt{heapq} cho A* \\
+\bottomrule
+\end{tabularx}
+\caption{So sánh tổng hợp tính chất lý thuyết của ba thuật toán phủ trên lưới.}
+\label{tab:theory}
+\end{table}
+\FloatBarrier

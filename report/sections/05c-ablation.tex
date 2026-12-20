@@ -1,0 +1,53 @@
+% Owner: Chien & Phu
+\subsection{Nghiên cứu lược bỏ (Ablation Study)}\label{sec:ablation}
+Các thí nghiệm lược bỏ được tiến hành trên cửa sổ độc lập $128\times128$ (miền $[0, 127]$) của hai bản đồ \texttt{room16} và \texttt{maze8} với $30$ ô xuất phát dùng chung nhằm đánh giá riêng từng quyết định thiết kế trong BA* và Wavefront. Kết quả được trình bày song song ở Bảng~\ref{tab:ablation-all}.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{subtable}[t]{0.53\textwidth}
+\centering
+\begin{tabular}[t]{llrr}
+\toprule
+Bản đồ & Chiến lược chọn & Số lần quay & Độ dài \\
+\midrule
+\texttt{room16} & Euclid (mặc định) & $2877$ & $17\,878$ \\
+ & Manhattan & $3008$ & $18\,074$ \\
+ & Đường ngắn nhất & \textbf{2550} & \textbf{16\,348} \\
+ & Ngẫu nhiên & $5563$ & $31\,619$ \\
+\midrule
+\texttt{maze8} & Euclid (mặc định) & $1262$ & $9118$ \\
+ & Manhattan & $1217$ & $9008$ \\
+ & Đường ngắn nhất & \textbf{1205} & \textbf{8693} \\
+ & Ngẫu nhiên & $1737$ & $11\,744$ \\
+\bottomrule
+\end{tabular}
+\caption{Chiến lược chọn điểm quay lui của BA*.}
+\label{tab:ablation-bastar}
+\end{subtable}\hfill
+\begin{subtable}[t]{0.44\textwidth}
+\centering
+\begin{tabular}[t]{llrr}
+\toprule
+Bản đồ & Biến thể & Số lần quay & Độ dài \\
+\midrule
+\texttt{room16} & Ưu tiên thẳng & \textbf{3456} & $15\,975$ \\
+ & Không ưu tiên & $3527$ & \textbf{15\,701} \\
+\midrule
+\texttt{maze8} & Ưu tiên thẳng & \textbf{1391} & $8523$ \\
+ & Không ưu tiên & $1482$ & \textbf{8371} \\
+\bottomrule
+\end{tabular}
+\caption{Quy tắc phá hòa đi thẳng của Wavefront.}
+\label{tab:ablation-wavefront}
+\end{subtable}
+\caption{Kết quả nghiên cứu lược bỏ trên cửa sổ độc lập ($30$ ô xuất phát; số liệu trung vị làm tròn số nguyên).}
+\label{tab:ablation-all}
+\end{table}
+
+\paragraph{Chiến lược chọn điểm quay lui của BA*.}
+Phương trình chọn điểm quay lui trong~\cite{viet2013bastar} không bắt buộc một độ đo khoảng cách duy nhất. Nhóm đối chiếu bốn phương án: khoảng cách Euclid (mặc định theo mô phỏng của bài báo gốc), khoảng cách Manhattan, khoảng cách đường đi ngắn nhất trên tập ô đã phủ $V$ (tìm bằng BFS) và chọn ngẫu nhiên (Bảng~\ref{tab:ablation-bastar}; chi tiết lưu ở \texttt{results/ablation\_bastar.txt}). Mọi biến thể đều khác biệt có ý nghĩa thống kê so với Euclid theo kiểm định Wilcoxon ghép cặp ($p < 0{,}01$, cao nhất là $p = 0{,}0041$). Chọn ngẫu nhiên cho kết quả kém nhất, làm số lần quay tăng gần gấp đôi trên \texttt{room16} ($5563$ so với $2877$) và kéo dài quỹ đạo $1{,}3$--$1{,}8$ lần. Ngược lại, chọn theo đường đi ngắn nhất trên $V$ đạt kết quả tốt nhất trên cả hai bản đồ, giảm $11{,}4\%$ số lần quay và $8{,}6\%$ độ dài trên \texttt{room16} so với Euclid. Nguyên nhân là khoảng cách chim bay Euclid có thể chọn nhầm điểm quay lui gần theo tọa độ nhưng bị ngăn cách bởi tường, buộc A* đi vòng xa; kết quả này củng cố nhận xét lý thuyết trong~\cite{viet2013bastar}. Khoảng cách Manhattan cho hiệu ứng không nhất quán (kém hơn Euclid ở \texttt{room16} nhưng tốt hơn ở \texttt{maze8}). Báo cáo vẫn giữ Euclid trong benchmark chính để bảo toàn tính tương thích với bài báo gốc và xem lựa chọn theo đường đi ngắn nhất là một cải tiến đơn giản, hiệu quả.
+
+\paragraph{Quy tắc ưu tiên đi thẳng của Wavefront.}
+Để đánh giá tác dụng của quy tắc ưu tiên giữ hướng khi nhiều ô láng giềng có cùng giá trị thế $d$, nhóm so sánh hai biến thể có và không áp dụng ưu tiên đi thẳng (Bảng~\ref{tab:ablation-wavefront}). Trên cửa sổ lược bỏ, bật ưu tiên đi thẳng giúp giảm nhẹ số lần quay ở cả hai bản đồ ($3456$ so với $3527$ ở \texttt{room16}; trung vị chính xác $1390{,}5$ làm tròn $1391$ so với $1482$ ở \texttt{maze8}), đổi lại độ dài đường đi tăng nhẹ dưới $2\%$. Tuy nhiên, khi kiểm chứng chéo hai biến thể trên cửa sổ báo cáo ở hệ số $\times2$, hiệu ứng này không ổn định: ưu tiên đi thẳng chỉ có lợi trên \texttt{maze8} ($4201$ so với $5127$ lần quay), nhưng lại làm tăng số lần quay trên \texttt{room16} ($5834$ so với $4767$), \texttt{room64} ($956$ so với $898$) và \texttt{maze4} ($6830$ so với $6570$). Do đó, tác động của quy tắc phá hòa này phụ thuộc mạnh vào hình học cục bộ của bản đồ và không thể khẳng định cải thiện tổng quát.
+\FloatBarrier

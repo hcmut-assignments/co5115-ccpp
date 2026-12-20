@@ -1,6 +1,20 @@
 % Owner: Phu
+Spanning Tree Coverage (STC) do Gabriely và Rimon~\cite{gabriely2001stc} đề xuất dựa trên ý tưởng phân rã vùng làm việc thành lưới thô gồm các khối vuông kích thước $2\times2$ ô mịn. Chỉ những ô thô hoàn toàn trống (cả bốn ô con đều thuộc $V_{\mathrm{free}}$) mới được giữ lại để tạo thành đồ thị lưới thô $G_c$. Bắt đầu từ ô thô $r$ chứa $s$, thuật toán xây dựng một cây khung $T$ trên thành phần liên thông của $G_c$ bằng duyệt sâu (DFS).
 
-\todo{Phu. Mã giả off-line STC (Gabriely và Rimon): lưới thô $2\times2$ chỉ giữ ô thô trống hoàn toàn,
-cây khung bằng DFS, đi vòng quanh cây qua bốn ô con của mỗi ô thô. Nêu cách nối các ô con từ các cạnh
-cây (xem \texttt{src/ccpp/stc.py}). Khác bài báo: chiều đi vòng tùy ý; không cài exact STC (bài báo
-quét thêm dải sát vật cản để phủ phần còn lại).}
+Quỹ đạo phủ được xác định bằng cách cho robot đi men sát xung quanh cây khung $T$ qua các ô con. Về mặt biểu diễn, thuật toán dựng đồ thị liên kết bậc $2$ trên tập các ô con của $T$: với mỗi ô thô $u \in V(T)$ và mỗi cạnh hướng (Bắc, Nam, Đông, Tây), nếu không có cạnh cây nối $u$ theo hướng đó thì hai ô con dọc mép tương ứng được nối với nhau để robot rẽ men theo ranh giới; ngược lại, nếu tồn tại cạnh cây $(u,v) \in E(T)$, hai ô con phía tiếp giáp được nối thẳng sang hai ô con đối diện của ô thô $v$. Đồ thị thu được là một chu trình đơn duy nhất $\Gamma$, và robot đi dọc theo $\Gamma$ từ $s$ cho tới khi khép vòng (Thuật toán~\ref{alg:stc}).
+
+\begin{algorithm}[htbp]
+\caption{Spanning Tree Coverage (STC)~\cite{gabriely2001stc}}\label{alg:stc}
+\begin{algorithmic}[1]
+\Require Lưới nhị phân $F$, ô xuất phát $s$ nằm trong một ô thô $2\times2$ hoàn toàn trống
+\Ensure Quỹ đạo phủ kín $\Gamma$ bắt đầu và kết thúc tại $s$
+\State Tạo lưới thô $F_c$ bằng cách giữ lại các khối $2\times2$ hoàn toàn trống; đặt $r \gets (\lfloor s_r/2 \rfloor, \lfloor s_c/2 \rfloor)$
+\State Dựng cây khung $T = (V_T, E_T)$ bằng DFS trên $F_c$ xuất phát từ gốc $r$
+\State Xây dựng đồ thị liên kết ô con $H$ từ $T$: nối mép trong với hướng không có cạnh cây và nối xuyên ô thô với hướng có cạnh cây
+\State Lần theo chu trình đơn $\Gamma$ trên $H$ xuất phát từ $s$ cho tới khi quay lại $s$
+\State \Return $\Gamma$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Điều chỉnh so với bài báo gốc.}
+Cài đặt trong báo cáo khác bài báo gốc~\cite{gabriely2001stc} ở hai chi tiết không làm thay đổi bản chất thuật toán: (i) chiều duyệt vòng quanh cây được chọn tùy theo thứ tự liên kết đầu tiên thay vì cố định ngược chiều kim đồng hồ, song hai chiều tạo ra cùng tập ô phủ, cùng độ dài và cùng số lần quay; và (ii) nhóm chỉ triển khai phiên bản STC chuẩn (không cài \emph{exact STC} quét thêm dải biên sát vật cản) nhằm quan sát trực tiếp hệ quả của phép lọc ô thô lên độ phủ.

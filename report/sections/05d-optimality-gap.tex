@@ -1,0 +1,5 @@
+% Owner: Phu
+\subsection{Đánh giá khoảng cách tới nghiệm tối ưu (Optimality Gap)}\label{sec:optgap}
+Do bài toán tìm đường phủ ngắn nhất là NP-khó (Mệnh đề~\ref{prop:nphard}), việc xác định chính xác nghiệm tối ưu chỉ khả thi trên các bài toán quy mô nhỏ. Nhóm sinh $50$ lưới ngẫu nhiên kích thước $4\times5$ có từ $8$ đến $14$ ô trống liên thông và tính độ dài đường phủ ngắn nhất xuất phát từ $s$ bằng quy hoạch động trên tập con (Held--Karp), với ma trận khoảng cách giữa các cặp ô trống tính qua BFS.
+
+So với nghiệm tối ưu này, tỷ số độ dài trung vị của Wavefront đạt $1{,}143$ (khoảng tứ phân vị $[1{,}071;\,1{,}231]$) và của BA* đạt $1{,}154$ ($[1{,}103;\,1{,}286]$), tức cả hai thuật toán chỉ dài hơn nghiệm tối ưu khoảng $14\%$--$15\%$. STC không được đưa vào phép so sánh tỷ số độ dài vì trên các lưới $4\times5$ rất hiếm tồn tại khối $2\times2$ hoàn toàn trống, khiến độ phủ trung vị của STC chỉ đạt $51{,}9\%$. Vì số trạng thái của Held--Karp tăng theo $O(n 2^n)$ theo số ô trống $n$, kết quả khoảng cách tối ưu này chỉ đóng vai trò tham chiếu định lượng ở quy mô nhỏ và không trực tiếp suy rộng sang các bản đồ lớn hàng chục nghìn ô.

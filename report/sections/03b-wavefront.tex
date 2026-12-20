@@ -1,6 +1,29 @@
 % Owner: Phu
+Thuật toán Wavefront dựa trên phép biến đổi khoảng cách (\emph{distance transform}) của Zelinsky và cộng sự~\cite{zelinsky1993wavefront}. Thuật toán lan truyền một mặt sóng từ ô đích bằng tìm kiếm theo chiều rộng (BFS) để gán cho mỗi ô $u \in C(s)$ giá trị thế $d(u)$ bằng độ dài đường đi ngắn nhất tới ô đích. Robot di chuyển theo chiến lược tham lam leo dốc trên trường $d$: luôn chọn ô láng giềng chưa thăm có giá trị $d$ lớn nhất nhằm đẩy quỹ đạo ra xa gốc trước rồi mới quét ngược trở lại.
 
-\todo{Phu. Mã giả: BFS tính khoảng cách từ ô xuất phát, lặp lại đi tới láng giềng chưa thăm có khoảng
-cách lớn nhất (hòa thì đi thẳng), khi bí thì đi theo đường BFS ngắn nhất tới ô chưa thăm gần nhất.
-Khác Zelinsky và cộng sự: đích của họ là một ô riêng và robot đi dốc lên từ đích; của chúng ta đích là
-ô xuất phát; cách xử lý khi bí và luật phá hòa là của nhóm.}
+Trong cài đặt của báo cáo, ô đích được đặt trùng với ô xuất phát $s$, nên robot quét lan dần từ $s$ theo các vòng đồng mức. Tại mỗi bước, khi tồn tại nhiều ô láng giềng chưa thăm cùng đạt giá trị $d$ cực đại, thuật toán ưu tiên giữ nguyên hướng di chuyển hiện tại nhằm giảm số lần quay. Nếu toàn bộ láng giềng của ô hiện tại đều đã được thăm (trạng thái ngõ cụt) trong khi vẫn còn ô chưa phủ trong $C(s)$, thuật toán chạy một lượt BFS cục bộ để tìm đường ngắn nhất tới ô chưa thăm gần nhất rồi di chuyển theo đường đó (Thuật toán~\ref{alg:wavefront}).
+
+\begin{algorithm}[htbp]
+\caption{Wavefront với cơ chế thoát ngõ cụt bằng BFS (biến thể của~\cite{zelinsky1993wavefront})}\label{alg:wavefront}
+\begin{algorithmic}[1]
+\Require Lưới nhị phân $F$, ô xuất phát $s$
+\Ensure Quỹ đạo phủ $P$ đi qua toàn bộ $C(s)$
+\State Tính trường khoảng cách $d(u)$ từ $s$ tới mọi $u \in C(s)$ bằng BFS
+\State $V \gets \{s\}$; $P \gets [s]$; $c \gets s$; hướng hiện tại $h \gets (0,0)$
+\While{$|V| < |C(s)|$}
+  \State $A \gets \{v \in \mathcal{N}_4(c) \cap C(s) : v \notin V\}$
+  \If{$A \neq \emptyset$}
+    \State $A^\star \gets \arg\max_{v \in A} d(v)$
+    \State Chọn $v^\star \gets c + h$ nếu $c + h \in A^\star$, ngược lại chọn phần tử đầu của $A^\star$
+    \State Di chuyển sang $v^\star$; cập nhật $h \gets v^\star - c$, $c \gets v^\star$, $V \gets V \cup \{c\}$, nối $c$ vào $P$
+  \Else
+    \State Tìm đường ngắn nhất $Q$ bằng BFS từ $c$ tới ô chưa thăm gần nhất $v \in C(s) \setminus V$
+    \State Đi dọc $Q$, cập nhật $P$, $V$, $h$ và đặt $c$ bằng đỉnh cuối của $Q$
+  \EndIf
+\EndWhile
+\State \Return $P$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Điều chỉnh so với bài báo gốc.}
+Cài đặt này có ba điểm tùy biến so với mô tả gốc~\cite{zelinsky1993wavefront}: (i) đặt ô đích trùng ô xuất phát $s$ vì bài toán khảo sát không ràng buộc điểm kết thúc riêng; (ii) bổ sung bước thoát ngõ cụt bằng BFS tới ô chưa thăm gần nhất do bài báo gốc không quy định rõ cách xử lý cục bộ khi bị kẹt; và (iii) thêm quy tắc ưu tiên đi thẳng khi đồng hạng giá trị $d$, vốn sẽ được kiểm chứng tách biệt trong phần lược bỏ (Mục~\ref{sec:ablation}).

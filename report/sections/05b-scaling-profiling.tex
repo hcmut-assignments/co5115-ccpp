@@ -1,52 +1,40 @@
 % Owner: Chien
-\subsection{Độ phức tạp thực nghiệm}\label{sec:scaling}
-Để so với độ phức tạp lý thuyết, chúng tôi chạy từng thuật toán trên các cửa sổ vuông cạnh
-$32, 64, 96, 128, 192, 256, 384$ của bản đồ \texttt{maze8} (không hạ độ phân giải), lấy median
-của $10$ lần chạy cho mỗi cỡ và lấy số ô đã thăm làm kích thước $N$ (tối đa khoảng $42{,}6$
-nghìn đến $48{,}6$ nghìn ô). Hình~\ref{fig:scaling} vẽ runtime theo $N$ trên trục log-log. Hệ
-số góc ước lượng được là $1{,}20$ (STC), $1{,}25$ (Wavefront) và $1{,}11$ (BA*). STC tiến sát
-tuyến tính như lý thuyết $O(N)$; hệ số của Wavefront và BA* hơi lớn hơn $1$ vì phải tìm ô chưa
-thăm hoặc điểm quay lui mỗi lần bí. Cần lưu ý chỉ có $7$ điểm và chưa có khoảng tin cậy; ba hệ
-số gần nhau nên không đủ để kết luận thuật toán nào chậm hơn tuyến tính.
+\subsection{Kiểm chứng độ phức tạp và phân tích hiệu năng}\label{sec:scaling-profiling}
+\paragraph{Độ phức tạp thực nghiệm (Scaling).}
+Để kiểm chứng tốc độ tăng thời gian chạy theo kích thước bài toán, nhóm chạy cả ba thuật toán trên bảy cửa sổ vuông cỡ $32, 64, 96, 128, 192, 256$ và $384$ trích từ \texttt{maze8} nguyên bản (không hạ độ phân giải), lấy trung vị qua $10$ ô xuất phát mỗi cỡ và sử dụng số ô đã thăm $N$ làm biến độc lập (đạt tối đa $42{,}6$ nghìn ô với STC và $48{,}6$ nghìn ô với Wavefront và BA*). Hình~\ref{fig:scaling} biểu diễn mối quan hệ thời gian chạy theo $N$ trên hệ trục log-log. Hệ số góc hồi quy tuyến tính thu được lần lượt là $1{,}20$ (STC), $1{,}25$ (Wavefront) và $1{,}11$ (BA*). Kết quả xác nhận STC tăng gần tuyến tính phù hợp với cận $O(N)$, đồng thời cho thấy Wavefront và BA* trong thực tế tăng chậm hơn rất nhiều so với cận trường hợp xấu nhất $O(N^2)$ và $O(N^2 \log N)$ nhờ số ngõ cụt/điểm chết nhỏ và phạm vi tìm kiếm cục bộ hẹp. Do tập đo chỉ gồm $7$ mốc kích thước và các hệ số góc nằm khá sát nhau (chịu ảnh hưởng từ chi phí bộ nhớ đệm và overhead của trình thông dịch Python), không thể khẳng định thuật toán nào có bậc tăng trưởng tiệm cận lớn hơn $1$ chỉ từ mẫu đo này.
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.75\linewidth]{scaling-loglog.png}
-\caption{Runtime median theo số ô đã thăm (log-log, \texttt{maze8}).}
+\includegraphics[width=0.72\linewidth]{scaling-loglog.png}
+\caption{Thời gian chạy trung vị theo số ô đã thăm $N$ trên hệ trục log-log (bản đồ \texttt{maze8}, $10$ lần chạy/mốc).}
 \label{fig:scaling}
 \end{figure}
 
-\subsection{Profiling}
-Chúng tôi dùng \texttt{cProfile} cho thời gian và \texttt{tracemalloc} cho bộ nhớ đỉnh, ở hai
-lần chạy riêng để không làm nhiễu nhau, trên \texttt{maze8} hạ $\times2$ (lưới $128\times128$,
-$5$ ô xuất phát). Bảng~\ref{tab:profile} nêu ba hàm tốn nhiều thời gian nhất của mỗi thuật
-toán (tổng thời gian riêng của hàm cho $5$ lần chạy).
+\paragraph{Phân tích điểm nghẽn (Profiling).}
+Nhằm định vị phần tính toán tốn kém nhất và bộ nhớ đỉnh, nhóm đo riêng biệt thời gian hàm bằng \texttt{cProfile} và cấp phát bộ nhớ đỉnh Python bằng \texttt{tracemalloc} (tránh hai công cụ gây nhiễu lẫn nhau) trên \texttt{maze8} hạ độ phân giải $\times2$ ($128\times128$, cộng dồn $5$ ô xuất phát). Bảng~\ref{tab:profile} thống kê ba hàm chiếm thời gian thực thi riêng (\texttt{tottime}) cao nhất của từng thuật toán.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering\small
 \begin{tabular}{llrr}
 \toprule
-Thuật toán & Hàm & Số lần gọi & Thời gian (s) \\
+Thuật toán & Hàm & Số lần gọi & Thời gian riêng (s) \\
 \midrule
-STC & \texttt{spanning\_tree} & 5 & 0,054 \\
- & \texttt{add} (nối ô con) & 79\,040 & 0,050 \\
- & \texttt{subcell\_links} & 5 & 0,047 \\
+STC & \texttt{spanning\_tree} & $5$ & $0{,}054$ \\
+ & \texttt{add} (nối ô con) & $79\,040$ & $0{,}050$ \\
+ & \texttt{subcell\_links} & $5$ & $0{,}047$ \\
 \midrule
-Wavefront & \texttt{neighbors} & 1\,787\,924 & 0,585 \\
- & \texttt{path\_to\_nearest\_unvisited} & 798 & 0,284 \\
- & \texttt{wavefront} & 5 & 0,183 \\
+Wavefront & \texttt{neighbors} & $1\,787\,924$ & $0{,}585$ \\
+ & \texttt{path\_to\_nearest\_unvisited} & $798$ & $0{,}284$ \\
+ & \texttt{wavefront} & $5$ & $0{,}183$ \\
 \midrule
-BA* & \texttt{uncovered} & 3\,174\,822 & 1,169 \\
- & \texttt{mu} & 399\,290 & 0,914 \\
- & \texttt{add} & 3\,017\,463 & 0,385 \\
+BA* & \texttt{uncovered} & $3\,174\,822$ & $1{,}169$ \\
+ & \texttt{mu} & $399\,290$ & $0{,}914$ \\
+ & \texttt{add} & $3\,017\,463$ & $0{,}385$ \\
 \bottomrule
 \end{tabular}
-\caption{Ba hàm tốn nhiều thời gian riêng nhất của mỗi thuật toán.}
+\caption{Ba hàm chiếm thời gian riêng lớn nhất của mỗi thuật toán (cộng dồn $5$ lượt chạy trên \texttt{maze8} $\times2$).}
 \label{tab:profile}
 \end{table}
 
-Nút cổ chai của STC là dựng cây khung và nối các ô con; của Wavefront là duyệt ô kề, chủ yếu
-trong BFS tìm ô chưa thăm gần nhất mỗi khi bí ($798$ lần); của BA* là tính $\mu(s)$ cho chín ô
-quanh mỗi ô mới thăm. Bộ nhớ đỉnh (phần Python) là $6{,}44$~MiB (STC), $6{,}64$~MiB
-(Wavefront) và $2{,}38$~MiB (BA*). STC và Wavefront dùng nhiều hơn vì giữ dict liên kết ô con
-hoặc trường khoảng cách cho mọi ô.
+Điểm nghẽn hiệu năng khác biệt rõ rệt theo cấu trúc từng thuật toán: ở STC, thời gian phân bổ đều cho việc dựng cây khung DFS và tạo đồ thị liên kết ô con; ở Wavefront, phần lớn chi phí dồn vào hàm \texttt{neighbors} ($1{,}79$ triệu lượt gọi) phát sinh chủ yếu trong $798$ lượt BFS thoát ngõ cụt; còn ở BA*, điểm nghẽn không nằm ở A* mà nằm ở thao tác kiểm tra trạng thái ô và tính $\mu(s)$ theo~\eqref{eq:bastar-mu} cho $9$ ô quanh mỗi ô mới thăm ($3{,}17$ triệu lượt gọi \texttt{uncovered} và $399$ nghìn lượt gọi \texttt{mu}). Về bộ nhớ đỉnh Python, BA* tiết kiệm nhất với $2{,}38$~MiB (chỉ lưu tập ô đã thăm và danh sách điểm quay lui thưa), thấp hơn đáng kể so với STC ($6{,}44$~MiB do lưu đồ thị liên kết của toàn bộ ô con) và Wavefront ($6{,}64$~MiB do lưu bản đồ khoảng cách cho mọi ô).
+\FloatBarrier

@@ -1,0 +1,31 @@
+% Owner: Chien
+\subsection{Kết quả đầy đủ ở hệ số hạ độ phân giải \texorpdfstring{$\times4$}{x4}}\label{sec:app-x4}
+Bảng~\ref{tab:full4} trình bày kết quả trung vị (kèm $[Q_1; Q_3]$ của số lần quay) cho toàn bộ sáu bản đồ ở hệ số hạ độ phân giải $\times4$ (lưới $64\times64$), được sinh tự động từ \texttt{results/benchmark.csv} bằng \texttt{scripts/report\_tables.py}. (Kết quả đầy đủ ở hệ số $\times2$ kèm $[Q_1; Q_3]$ đã được trình bày trực tiếp tại Bảng~\ref{tab:main}.)
+
+\begin{table}[H]
+\centering\footnotesize
+\input{tables/full-table-x4}
+\caption{Kết quả trung vị trên $30$ ô xuất phát tại hệ số hạ độ phân giải $\times4$ (lưới $64\times64$).}
+\label{tab:full4}
+\end{table}
+
+\subsection{Phân công công việc và tỷ lệ đóng góp}\label{sec:app-contrib}
+Bảng~\ref{tab:contrib} tổng hợp phần việc của từng thành viên về mã nguồn, báo cáo và video thuyết trình, đối chiếu theo lịch sử commit Git của kho mã nguồn. Hai thành viên thống nhất mức đóng góp ngang nhau ($50\%$ -- $50\%$).
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+Hạng mục & Ngô Phú Chiến (2670258) -- \textbf{50\%} & Bùi Võ Công Phu (2670351) -- \textbf{50\%} \\
+\midrule
+Mã nguồn (theo Git) & Khởi tạo kho mã nguồn và bản đồ MovingAI; module metric (\texttt{metrics.py}); cài đặt BA* (\texttt{bastar.py}) và unit test; toàn bộ pipeline thực nghiệm, scaling, profiling, ablation BA* và sinh bảng (\texttt{scripts/}). & Tài liệu đề bài; module xử lý lưới, hạ độ phân giải và lưới thô (\texttt{grid.py}); cài đặt STC (\texttt{stc.py}), Wavefront (\texttt{wavefront.py}) và bộ unit test tương ứng; phân tích thống kê Wilcoxon, ablation Wavefront và optimality gap. \\
+Báo cáo & Khung LaTeX; mô tả và phân tích BA*; thiết lập và kết quả benchmark chính; scaling--profiling; ablation BA*; phụ lục và đồng bộ bảng biểu. & Giới thiệu; phát biểu bài toán và độ phức tạp tính toán; mô tả và phân tích STC, Wavefront; ablation Wavefront; optimality gap; kết luận và hạn chế. \\
+Video & Trình bày thuật toán và phân tích BA*; thiết lập thực nghiệm, kết quả benchmark, scaling--profiling và ablation BA*. & Trình bày tổng quan bài toán, độ khó NP-khó; thuật toán và phân tích STC, Wavefront; ablation Wavefront và optimality gap. \\
+\bottomrule
+\end{tabularx}
+\caption{Phân công công việc và xác nhận tỷ lệ đóng góp của các thành viên.}
+\label{tab:contrib}
+\end{table}
+
+\subsection{Khai báo sử dụng công cụ AI}\label{sec:app-ai}
+Trong quá trình thực hiện bài tập lớn, nhóm có sử dụng các công cụ AI hỗ trợ (Claude Code của Anthropic và trợ lý lập trình AI) cho các tác vụ: gợi ý cấu trúc mã nguồn, tra cứu tài liệu tham khảo và hỗ trợ rà soát, biên tập văn phong LaTeX. Toàn bộ thuật toán lõi, kiểm thử đơn vị và kịch bản thực nghiệm đều được thành viên trong nhóm kiểm tra và chạy trực tiếp; mọi số liệu trong báo cáo được trích xuất nguyên bản từ thư mục \texttt{results/} mà không có bất kỳ sự chỉnh sửa hay bổ sung thủ công nào. Mỗi thành viên nắm vững và chịu trách nhiệm giải thích toàn bộ mã nguồn, chứng minh lý thuyết và kết quả thực nghiệm thuộc phần mình trình bày trong video.
