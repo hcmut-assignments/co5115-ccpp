@@ -1,0 +1,76 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{lmodern}
+\usepackage[vietnamese]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../results/}}
+
+% Phần chưa xong hiện màu đỏ trong PDF. Xóa hết \todo trước khi nộp.
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{Lập đường phủ hoàn toàn trên lưới (Grid-based CCPP):\\
+STC, Wavefront và BA*}
+\author{Ngô Phú Chiến (2670258) \and Bùi Võ Công Phu (2670351)}
+\date{CO5115 -- Giải thuật nâng cao}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\todo{Phu: 5--6 câu. Bài toán, ba thuật toán, benchmark (bản đồ room và maze), kết quả chính
+(BA* ít lần quay nhất; STC không đi lại ô nào nhưng bỏ sót ô; Wavefront phủ hết nhưng quay
+nhiều), và kết quả phần mở rộng nếu có.}
+\end{abstract}
+
+\section{Giới thiệu (Introduction)}
+\input{sections/01-introduction}
+
+\section{Định nghĩa bài toán và độ khó (Problem formulation and complexity)}
+\input{sections/02-problem}
+
+\section{Thuật toán (Algorithms)}
+\subsection{Spanning Tree Coverage (STC)}
+\input{sections/03a-stc}
+\subsection{Wavefront}
+\input{sections/03b-wavefront}
+\subsection{BA*}
+\input{sections/03c-bastar}
+
+\section{Phân tích thuật toán (Algorithm analysis)}
+\subsection{STC}
+\input{sections/04a-stc}
+\subsection{Wavefront}
+\input{sections/04b-wavefront}
+\subsection{BA*}
+\input{sections/04c-bastar}
+
+\section{Thực nghiệm (Experiments)}
+\input{sections/05a-setup-main}
+\input{sections/05b-scaling-profiling}
+\input{sections/05c-ablation-bastar}
+\input{sections/05d-ablation-wavefront-gap}
+
+\section{Mở rộng (Extensions)}
+\input{sections/06-extension}
+
+\section{Kết luận và hạn chế (Conclusion and limitations)}
+\input{sections/07-conclusion}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\appendix
+\section{Phụ lục}
+\input{sections/08-appendix}
+
+\end{document}

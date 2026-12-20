@@ -1,0 +1,50 @@
+% Owner: Chien
+\subsection{Thiết lập}
+Chúng tôi dùng sáu bản đồ MovingAI: \texttt{room8}, \texttt{room16}, \texttt{room32},
+\texttt{room64} (phòng) và \texttt{maze4}, \texttt{maze8} (mê cung). Mỗi bản đồ cắt cửa sổ
+$256\times256$ tại hàng và cột $128$ đến $383$, rồi hạ độ phân giải $\times2$ và $\times4$ (một
+ô thô trống nếu ít nhất một nửa khối trống). Với mỗi bản đồ và mỗi hệ số có $30$ ô xuất phát
+chọn ngẫu nhiên (seed $0$) trong thành phần liên thông lớn nhất của lưới thô $2\times2$, để STC
+chạy được; cả ba thuật toán dùng cùng các ô xuất phát, tổng cộng $6\times2\times3\times30=1080$
+lượt. Các đại lượng đo: coverage, độ dài (số bước), số lần quay (quay đầu $180^\circ$ tính một
+lần), overlap (số lần thăm lại chia số ô khác nhau, tính bằng \%) và runtime. Bảng báo cáo
+median; khoảng tứ phân vị nằm ở phụ lục. Cấu hình máy và phiên bản thư viện nằm trong
+\texttt{results/environment.txt}: Intel Core Ultra 5 135U (WSL2, 2 lõi logic, 4~GB RAM),
+Python 3.14.4, numpy 2.5.5, pandas 3.1, scipy 1.18.1. Các ablation chạy trên một cửa sổ
+\emph{khác}, góc trên trái ($128\times128$, hàng $0$ đến $127$), không trùng ô nào với cửa sổ
+báo cáo, để một lựa chọn thiết kế không bị đánh giá trên chính dữ liệu dùng để chọn nó.
+
+\subsection{Kết quả chính}
+Bảng~\ref{tab:main} cho kết quả ở độ phân giải $\times2$; bảng đầy đủ kèm khoảng tứ phân vị ở
+phụ lục.
+
+\begin{table}[t]
+\centering\small
+\input{tables/main-table}
+\caption{Median của 30 lần chạy, hạ độ phân giải $\times2$.}
+\label{tab:main}
+\end{table}
+
+\paragraph{Số lần quay.}
+BA* có số lần quay median nhỏ nhất ở cả 12 cấu hình (6 bản đồ $\times$ 2 độ phân giải). Ở
+$\times2$ BA* quay từ $377$ lần (\texttt{room64}) đến $3528$ lần (\texttt{room8}), trong khi
+STC quay từ $5073$ đến $8159$ lần và Wavefront từ $956$ đến $9427$ lần. Ở $\times4$ bản đồ
+gần như trống (bỏ phiếu đa số xóa các bức tường mỏng) nên BA* chỉ quay $130$ đến $145$ lần,
+Wavefront $180$ đến $272$ và STC $1882$ đến $2024$ lần. Lý do: BA* đi hết cả cột trước khi
+rẽ, còn STC bẻ góc ở gần mọi góc của ô thô $2\times2$.
+\todo{Phu: thêm một câu về kiểm định Wilcoxon theo cặp trên số lần quay, lấy từ
+\texttt{results/summary.txt} sau khi chạy \texttt{summarize.py}.}
+
+\paragraph{Coverage và overlap.}
+BA* và Wavefront phủ $100\%$ ở mọi lượt. STC không đi lại ô nào (overlap $0\%$) nhưng bỏ sót ô:
+ở $\times2$ coverage median là $84{,}5\%$ (\texttt{room8}), $91{,}5\%$ (\texttt{maze4}),
+$95{,}9\%$ (\texttt{room16}), $97{,}3\%$ (\texttt{maze8}), $98{,}9\%$ (\texttt{room32}) và
+$99{,}8\%$ (\texttt{room64}); ở $\times4$ là $100\%$. Nguyên nhân là mọi ô thô $2\times2$ dính
+tường dù chỉ một ô con đều bị loại. Ở $\times2$ overlap của BA* từ $1{,}7\%$ đến $17{,}0\%$ và
+của Wavefront từ $1{,}4\%$ đến $15{,}0\%$; đây là các ô phải đi lại để quay lui hoặc để thoát
+khi bí.
+
+\paragraph{Runtime.}
+STC nhanh nhất ($0{,}018$ đến $0{,}027$~s ở $\times2$), Wavefront ở giữa ($0{,}10$ đến
+$0{,}17$~s) và BA* chậm nhất ($0{,}31$ đến $0{,}39$~s), chậm hơn STC khoảng một bậc độ lớn.
+Runtime phụ thuộc máy; thứ tự giữa các thuật toán thì ổn định.

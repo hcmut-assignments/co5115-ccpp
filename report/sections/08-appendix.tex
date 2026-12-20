@@ -1,0 +1,42 @@
+% Owner: Chien
+\subsection{Kết quả đầy đủ}
+Bảng~\ref{tab:full2} và~\ref{tab:full4} nêu median của năm đại lượng; số lần quay kèm
+phân vị 25 và 75 (q1, q3). Số liệu lấy từ \texttt{results/benchmark.csv}, bảng sinh bằng
+\texttt{scripts/report\_tables.py}.
+
+\begin{table}[p]
+\centering\scriptsize
+\input{tables/full-table-x2}
+\caption{Hạ độ phân giải $\times2$, median của 30 lần chạy.}
+\label{tab:full2}
+\end{table}
+
+\begin{table}[p]
+\centering\scriptsize
+\input{tables/full-table-x4}
+\caption{Hạ độ phân giải $\times4$, median của 30 lần chạy.}
+\label{tab:full4}
+\end{table}
+
+\subsection{Phân công và đóng góp}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{p{4.2cm}p{4.6cm}p{4.6cm}}
+\toprule
+Phần & Ngô Phú Chiến & Bùi Võ Công Phu \\
+\midrule
+Mã nguồn & khung dự án, metric, BA*, benchmark, scaling, profiling, ablation BA* &
+  lưới, STC, Wavefront, thống kê, ablation Wavefront, optimality gap, animation \\
+Báo cáo & BA* (thuật toán, phân tích), thực nghiệm, ablation BA*, phụ lục &
+  giới thiệu, bài toán và độ khó, STC, Wavefront, ablation Wavefront, optimality gap, kết luận \\
+Video & phần BA* và kết quả benchmark & phần STC, Wavefront \\
+\bottomrule
+\end{tabular}
+\caption{Phân công. \todo{điền phần trăm đóng góp sau khi hai người thống nhất.}}
+\end{table}
+
+\subsection{Khai báo công cụ AI}
+Mã nguồn và báo cáo được soạn với sự hỗ trợ của Claude Code (Anthropic) để viết mã, tra cứu
+bài báo và soạn thảo. Toàn bộ số liệu trong báo cáo lấy từ các file trong thư mục
+\texttt{results/} của repo, không bịa thêm lần chạy. Mỗi thành viên hiểu và giải thích được mã,
+chứng minh và phân tích độ phức tạp của phần mình trình bày trong video.

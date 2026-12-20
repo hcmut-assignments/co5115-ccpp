@@ -1,0 +1,52 @@
+% Owner: Chien
+\subsection{Độ phức tạp thực nghiệm}\label{sec:scaling}
+Để so với độ phức tạp lý thuyết, chúng tôi chạy từng thuật toán trên các cửa sổ vuông cạnh
+$32, 64, 96, 128, 192, 256, 384$ của bản đồ \texttt{maze8} (không hạ độ phân giải), lấy median
+của $10$ lần chạy cho mỗi cỡ và lấy số ô đã thăm làm kích thước $N$ (tối đa khoảng $42{,}6$
+nghìn đến $48{,}6$ nghìn ô). Hình~\ref{fig:scaling} vẽ runtime theo $N$ trên trục log-log. Hệ
+số góc ước lượng được là $1{,}20$ (STC), $1{,}25$ (Wavefront) và $1{,}11$ (BA*). STC tiến sát
+tuyến tính như lý thuyết $O(N)$; hệ số của Wavefront và BA* hơi lớn hơn $1$ vì phải tìm ô chưa
+thăm hoặc điểm quay lui mỗi lần bí. Cần lưu ý chỉ có $7$ điểm và chưa có khoảng tin cậy; ba hệ
+số gần nhau nên không đủ để kết luận thuật toán nào chậm hơn tuyến tính.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\linewidth]{scaling-loglog.png}
+\caption{Runtime median theo số ô đã thăm (log-log, \texttt{maze8}).}
+\label{fig:scaling}
+\end{figure}
+
+\subsection{Profiling}
+Chúng tôi dùng \texttt{cProfile} cho thời gian và \texttt{tracemalloc} cho bộ nhớ đỉnh, ở hai
+lần chạy riêng để không làm nhiễu nhau, trên \texttt{maze8} hạ $\times2$ (lưới $128\times128$,
+$5$ ô xuất phát). Bảng~\ref{tab:profile} nêu ba hàm tốn nhiều thời gian nhất của mỗi thuật
+toán (tổng thời gian riêng của hàm cho $5$ lần chạy).
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{llrr}
+\toprule
+Thuật toán & Hàm & Số lần gọi & Thời gian (s) \\
+\midrule
+STC & \texttt{spanning\_tree} & 5 & 0,054 \\
+ & \texttt{add} (nối ô con) & 79\,040 & 0,050 \\
+ & \texttt{subcell\_links} & 5 & 0,047 \\
+\midrule
+Wavefront & \texttt{neighbors} & 1\,787\,924 & 0,585 \\
+ & \texttt{path\_to\_nearest\_unvisited} & 798 & 0,284 \\
+ & \texttt{wavefront} & 5 & 0,183 \\
+\midrule
+BA* & \texttt{uncovered} & 3\,174\,822 & 1,169 \\
+ & \texttt{mu} & 399\,290 & 0,914 \\
+ & \texttt{add} & 3\,017\,463 & 0,385 \\
+\bottomrule
+\end{tabular}
+\caption{Ba hàm tốn nhiều thời gian riêng nhất của mỗi thuật toán.}
+\label{tab:profile}
+\end{table}
+
+Nút cổ chai của STC là dựng cây khung và nối các ô con; của Wavefront là duyệt ô kề, chủ yếu
+trong BFS tìm ô chưa thăm gần nhất mỗi khi bí ($798$ lần); của BA* là tính $\mu(s)$ cho chín ô
+quanh mỗi ô mới thăm. Bộ nhớ đỉnh (phần Python) là $6{,}44$~MiB (STC), $6{,}64$~MiB
+(Wavefront) và $2{,}38$~MiB (BA*). STC và Wavefront dùng nhiều hơn vì giữ dict liên kết ô con
+hoặc trường khoảng cách cho mọi ô.

@@ -1,0 +1,37 @@
+% Owner: Chien
+\subsection{Ablation: cách chọn điểm quay lui của BA*}
+Eq.~9 của bài báo chỉ nói chọn điểm quay lui theo một hàm khoảng cách tới điểm chết. Chúng tôi
+so bốn lựa chọn trên cửa sổ chỉnh tham số ($30$ ô xuất phát, mọi biến thể dùng cùng các điểm):
+khoảng cách Euclid (mặc định, như mô phỏng của bài báo), khoảng cách Manhattan, đường đi ngắn
+nhất trên các ô đã đi, và chọn ngẫu nhiên. Bảng~\ref{tab:ablation} cho median số lần quay và
+độ dài; kiểm định Wilcoxon ghép cặp so với Euclid cho $p<0{,}01$ ở mọi biến thể khác (kết quả
+đầy đủ trong \texttt{results/ablation\_bastar.txt}).
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{llrr}
+\toprule
+Bản đồ & Cách chọn & Số lần quay & Độ dài \\
+\midrule
+room16 & Euclid & 2877 & 17\,878 \\
+ & Manhattan & 3008 & 18\,074 \\
+ & Đường ngắn nhất & \textbf{2550} & \textbf{16\,348} \\
+ & Ngẫu nhiên & 5563 & 31\,619 \\
+\midrule
+maze8 & Euclid & 1262 & 9118 \\
+ & Manhattan & 1217 & 9008 \\
+ & Đường ngắn nhất & \textbf{1205} & \textbf{8693} \\
+ & Ngẫu nhiên & 1737 & 11\,744 \\
+\bottomrule
+\end{tabular}
+\caption{Median số lần quay và độ dài của BA* theo cách chọn điểm quay lui (cửa sổ chỉnh tham số).}
+\label{tab:ablation}
+\end{table}
+
+Chọn ngẫu nhiên tệ hơn hẳn (gần gấp đôi số lần quay ở \texttt{room16}, và độ dài gấp $1{,}3$
+đến $1{,}8$ lần). Đường ngắn nhất trên ô đã đi cho kết quả tốt nhất ở cả hai bản đồ, khớp với
+nhận xét của bài báo rằng cách chọn theo đường ngắn nhất không dài hơn cách chọn theo Euclid:
+khoảng cách Euclid có thể chọn một điểm gần theo đường chim bay nhưng xa theo đường đi thật.
+Manhattan lẫn lộn (tệ hơn Euclid ở \texttt{room16}, tốt hơn ở \texttt{maze8}). Chúng tôi vẫn giữ
+Euclid làm mặc định trong benchmark chính để bám theo bài báo; chuyển sang đường ngắn nhất là
+hướng cải thiện rẻ cho BA*.
