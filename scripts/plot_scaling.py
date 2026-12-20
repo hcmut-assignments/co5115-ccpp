@@ -9,7 +9,14 @@ import sys
 
 import matplotlib
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
+
+DISPLAY = (
+    ('bastar', 'BA*', 'o'),
+    ('wavefront', 'Wavefront', 's'),
+    ('stc', 'STC', '^'),
+)
 
 
 def main(source: str, destination: str) -> None:
@@ -21,15 +28,27 @@ def main(source: str, destination: str) -> None:
     """
     matplotlib.use('Agg')
     data = pd.read_csv(source)
-    fig, axes = plt.subplots(figsize=(6, 4))
-    for algorithm, part in data.groupby('algo'):
-        axes.loglog(part['cells'], part['runtime'], 'o-', label=algorithm)
-    axes.set_xlabel('visited cells N')
-    axes.set_ylabel('runtime median (s)')
-    axes.legend()
-    axes.grid(True, which='both', alpha=0.3)
+    fig, axes = plt.subplots(figsize=(6.2, 3.8))
+    for key, name, marker in DISPLAY:
+        part = data[data['algo'] == key].sort_values('cells')
+        slope = np.polyfit(
+            np.log(part['cells']), np.log(part['runtime']), 1
+        )[0]
+        slope_str = f'{slope:.2f}'.replace('.', '{,}')
+        axes.loglog(
+            part['cells'],
+            part['runtime'],
+            f'{marker}-',
+            linewidth=1.6,
+            markersize=5,
+            label=f'{name} (hệ số góc $\\approx {slope_str}$)',
+        )
+    axes.set_xlabel('Số ô đã thăm $N$')
+    axes.set_ylabel('Thời gian chạy trung vị (s)')
+    axes.legend(frameon=True, fontsize=9)
+    axes.grid(True, which='both', linestyle='--', alpha=0.3)
     fig.tight_layout()
-    fig.savefig(destination, dpi=150)
+    fig.savefig(destination, dpi=200)
 
 
 if __name__ == '__main__':
