@@ -37,13 +37,39 @@
 \setlength{\parskip}{2pt}
 \renewcommand{\arraystretch}{1.05}
 
-\title{Lập kế hoạch đường phủ hoàn toàn trên lưới (Grid-based CCPP):\\
-Phân tích và đánh giá thực nghiệm STC, Wavefront và BA*}
-\author{Ngô Phú Chiến (2670258) \and Bùi Võ Công Phu (2670351)}
-\date{CO5115 -- Giải thuật nâng cao}
-
 \begin{document}
-\maketitle
+\begin{titlepage}
+\begin{center}
+    \fontsize{13pt}{15pt}\selectfont
+    \textbf{ĐẠI HỌC QUỐC GIA, THÀNH PHỐ HỒ CHÍ MINH}\\
+    \textbf{TRƯỜNG ĐẠI HỌC BÁCH KHOA}\\
+    \textbf{KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH}
+
+    \vspace{1cm}
+    \includegraphics[width=5.5cm]{hcmut.png}
+
+    \vspace{1.5cm}
+    {\fontsize{16}{18}\selectfont\textbf{GIẢI THUẬT NÂNG CAO (CO5115)}}
+
+    \vspace{0.6cm}
+    \rule{0.85\textwidth}{0.6pt}\\[0.4cm]
+    {\fontsize{16}{22}\selectfont\textbf{BÁO CÁO BÀI TẬP LỚN}}\\[0.3cm]
+    {\fontsize{16}{22}\selectfont\textbf{Grid-based Coverage Path Planning:\\STC, Wavefront và BA*}}\\[0.4cm]
+    \rule{0.85\textwidth}{0.6pt}
+
+    \vspace{1.5cm}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{llr}
+        GVHD:         & Thầy Trang      & \\
+        SV thực hiện: & Ngô Phú Chiến   & 2670258 \\
+                      & Bùi Võ Công Phu & 2670351
+    \end{tabular}
+
+    \vfill
+    TP Hồ Chí Minh, Tháng 12 Năm 2026
+\end{center}
+\thispagestyle{empty}
+\end{titlepage}
 
 \begin{abstract}
 Bài toán lập kế hoạch đường phủ hoàn toàn trên lưới (Grid-based Complete Coverage Path Planning -- CCPP) yêu cầu tìm quỹ đạo đi qua mọi ô trống trong vùng làm việc đồng thời giảm thiểu chi phí vận động, đặc biệt là số lần đổi hướng của robot. Báo cáo này phân tích lý thuyết và đánh giá thực nghiệm ba thuật toán đại diện cho ba cơ chế phủ khác nhau gồm Spanning Tree Coverage (STC), Wavefront và BA*. Cả ba phương pháp được cài đặt từ đầu bằng Python và khảo sát trên sáu bản đồ phòng và mê cung thuộc kho chuẩn MovingAI ở hai độ phân giải ($1080$ lượt chạy) theo năm đại lượng: độ phủ, độ dài, số lần quay, tỷ lệ trùng lặp và thời gian tính toán, kết hợp kiểm định Wilcoxon ghép cặp, phân tích độ phức tạp log-log, profiling, nghiên cứu lược bỏ và khoảng cách tới nghiệm tối ưu trên lưới nhỏ. Kết quả cho thấy ba thuật toán thể hiện ba sự đánh đổi rõ rệt: BA* đạt số lần quay thấp nhất trên cả $12$ cấu hình ($p < 10^{-4}$) và phủ $100\%$ nhưng chạy chậm nhất; STC nhanh hơn khoảng một bậc độ lớn và không phủ lặp ($0\%$) nhưng bỏ sót các ô thô $2\times2$ dính vật cản và quay nhiều; Wavefront bảo đảm phủ hoàn toàn song sinh quỹ đạo quanh co với số lần quay lớn hơn đáng kể so với BA*.
