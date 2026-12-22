@@ -1,0 +1,14 @@
+Wavefront: straight-ahead tie break (tuning window)
+room16
+  straight_pref=True     turns median=  3456.0 IQR=[3428,3542] length median= 15974.5 wilcoxon_p_vs_first=-
+  straight_pref=False    turns median=  3527.0 IQR=[3459,3558] length median= 15701.0 wilcoxon_p_vs_first=0.0017
+maze8
+  straight_pref=True     turns median=  1390.5 IQR=[1378,1410] length median=  8522.5 wilcoxon_p_vs_first=-
+  straight_pref=False    turns median=  1482.0 IQR=[1461,1501] length median=  8371.0 wilcoxon_p_vs_first=0.0000
+Cross-check on the benchmark window, factor 2: turns
+  room8    straight_pref=True median=9427.0 straight_pref=False median=9673.0
+  room16   straight_pref=True median=5834.5 straight_pref=False median=4767.0
+  room32   straight_pref=True median=2193.0 straight_pref=False median=2250.5
+  room64   straight_pref=True median=956.5 straight_pref=False median=897.5
+  maze4    straight_pref=True median=6829.5 straight_pref=False median=6570.0
+  maze8    straight_pref=True median=4201.0 straight_pref=False median=5126.5

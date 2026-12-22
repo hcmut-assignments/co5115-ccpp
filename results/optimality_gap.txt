@@ -1,0 +1,3 @@
+wavefront: length/optimal median=1.143 IQR=[1.071,1.231] n=50
+bastar: length/optimal median=1.154 IQR=[1.103,1.286] n=50
+stc coverage median 51.9% (n=50)
