@@ -6,6 +6,10 @@ from ccpp import grid
 def spanning_tree(coarse, root):
     """Builds a spanning tree of the coarse free cells by depth first search.
 
+    A cell is marked when it is popped, not when it is pushed, and keeps the
+    parent that pushed it last. This gives the tree of the recursive depth first
+    search that tries the neighbors in the order of grid.DIRECTIONS.
+
     Args:
       coarse: The coarse boolean grid.
       root: The coarse cell where the tree starts.
@@ -15,22 +19,19 @@ def spanning_tree(coarse, root):
       every tree edge) and the set of coarse cells reached.
     """
     tree = set()
-    seen = {root}
-    stack = [root]
+    seen = set()
+    stack = [(root, None)]
     while stack:
-        current = stack.pop()
-        for d_row, d_col in grid.DIRECTIONS:
-            neighbor = (current[0] + d_row, current[1] + d_col)
-            if (
-                0 <= neighbor[0] < coarse.shape[0]
-                and 0 <= neighbor[1] < coarse.shape[1]
-                and coarse[neighbor]
-                and neighbor not in seen
-            ):
-                seen.add(neighbor)
-                tree.add((current, neighbor))
-                tree.add((neighbor, current))
-                stack.append(neighbor)
+        current, parent = stack.pop()
+        if current in seen:
+            continue
+        seen.add(current)
+        if parent is not None:
+            tree.add((parent, current))
+            tree.add((current, parent))
+        for neighbor in reversed(list(grid.neighbors(coarse, current))):
+            if neighbor not in seen:
+                stack.append((neighbor, current))
     return tree, seen
 
 
