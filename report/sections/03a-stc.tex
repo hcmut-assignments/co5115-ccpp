@@ -9,7 +9,7 @@ Quỹ đạo phủ được xác định bằng cách cho robot đi men sát xun
 \Require Lưới nhị phân $F$, ô xuất phát $s$ nằm trong một ô thô $2\times2$ hoàn toàn trống
 \Ensure Quỹ đạo phủ kín $\Gamma$ bắt đầu và kết thúc tại $s$
 \State Tạo lưới thô $F_c$ bằng cách giữ lại các khối $2\times2$ hoàn toàn trống; đặt $r \gets (\lfloor s_r/2 \rfloor, \lfloor s_c/2 \rfloor)$
-\State Dựng cây khung $T = (V_T, E_T)$ bằng DFS trên $F_c$ xuất phát từ gốc $r$
+\State Dựng cây khung $T = (V_T, E_T)$ bằng DFS trên $F_c$ xuất phát từ gốc $r$, xét láng giềng theo thứ tự Bắc, Đông, Nam, Tây
 \State Xây dựng đồ thị liên kết ô con $H$ từ $T$: nối mép trong với hướng không có cạnh cây và nối xuyên ô thô với hướng có cạnh cây
 \State Lần theo chu trình đơn $\Gamma$ trên $H$ xuất phát từ $s$ cho tới khi quay lại $s$
 \State \Return $\Gamma$
@@ -17,4 +17,4 @@ Quỹ đạo phủ được xác định bằng cách cho robot đi men sát xun
 \end{algorithm}
 
 \paragraph{Điều chỉnh so với bài báo gốc.}
-Cài đặt trong báo cáo khác bài báo gốc~\cite{gabriely2001stc} ở hai chi tiết không làm thay đổi bản chất thuật toán: (i) chiều duyệt vòng quanh cây được chọn tùy theo thứ tự liên kết đầu tiên thay vì cố định ngược chiều kim đồng hồ, song hai chiều tạo ra cùng tập ô phủ, cùng độ dài và cùng số lần quay; và (ii) nhóm chỉ triển khai phiên bản STC chuẩn (không cài \emph{exact STC} quét thêm dải biên sát vật cản) nhằm quan sát trực tiếp hệ quả của phép lọc ô thô lên độ phủ.
+Cài đặt trong báo cáo khác bài báo gốc~\cite{gabriely2001stc} ở ba chi tiết không làm thay đổi bản chất thuật toán: (i) chiều duyệt vòng quanh cây được chọn tùy theo thứ tự liên kết đầu tiên thay vì cố định ngược chiều kim đồng hồ, song hai chiều tạo ra cùng tập ô phủ, cùng độ dài và cùng số lần quay; (ii) phiên bản ngoại tuyến của bài báo cho phép dựng cây bằng DFS hoặc PRIM và không quy định thứ tự xét láng giềng, nhóm dùng DFS với thứ tự cố định Bắc, Đông, Nam, Tây; và (iii) nhóm chỉ triển khai phiên bản STC chuẩn (không cài \emph{exact STC} quét thêm dải biên sát vật cản) nhằm quan sát trực tiếp hệ quả của phép lọc ô thô lên độ phủ.
