@@ -1,5 +1,7 @@
 """Tests of BA*."""
 
+import numpy as np
+
 from ccpp import bastar
 from ccpp import grid
 from ccpp import metrics
@@ -38,3 +40,13 @@ def test_bastar_backtracks_over_covered_tiles_only():
 def test_astar_uses_only_covered_tiles():
     visited = {(0, 0), (0, 1), (0, 2), (1, 2)}
     assert bastar.astar(visited, (0, 0), (1, 2)) == [(0, 1), (0, 2), (1, 2)]
+
+
+def test_bastar_can_stop_before_full_coverage():
+    # Counterexample of the report: from the gap between the two obstacles the
+    # robot goes east. The west side has no blocked corner next to the start
+    # cell, so mu = 0 there (Eq. 7) and it is never a backtracking point.
+    free = np.array([[1, 0, 1], [1, 1, 1], [1, 0, 1]], dtype=bool)
+    path = bastar.bastar(free, (1, 1))
+    assert set(path) == {(1, 1), (1, 2), (0, 2), (2, 2)}
+    assert len(grid.component(free, (1, 1))) == 7
