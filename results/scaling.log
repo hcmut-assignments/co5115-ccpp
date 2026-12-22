@@ -5,6 +5,6 @@
 192
 256
 384
-stc: log-log slope = 1.20
-wavefront: log-log slope = 1.25
-bastar: log-log slope = 1.11
+stc: log-log slope = 1.05
+wavefront: log-log slope = 1.20
+bastar: log-log slope = 1.08
